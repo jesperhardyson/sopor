@@ -28,7 +28,7 @@
     "vitest": "^5.1.0"
   },
   "overrides": {
-    "minimatch": "^11.0.3",
+    "minimatch": "^11.0.10",
     "package-json": "^7.0.0",
     "sharp": "^0.35.5",
     "tmp": "^0.2.7",
