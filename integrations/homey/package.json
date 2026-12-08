@@ -16,7 +16,8 @@
     "validate": "homey app validate --level debug",
     "check:version": "tsx scripts/check-version.mts",
     "release": "tsx scripts/release.mts",
-    "smoke": "tsx scripts/smoke.mts"
+    "smoke": "tsx scripts/smoke.mts",
+    "forhandsvisning": "tsx scripts/forhandsvisning.mts"
   },
   "devDependencies": {
     "@tsconfig/node22": "^22.0.6",
