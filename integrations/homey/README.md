@@ -67,6 +67,8 @@ git push && git push origin homey-v0.4.2
 - `lib/` innehåller ren logik utan Homey-beroenden. Allt som går att testa ligger där.
 - `app.mts` och drivrutinerna i `drivers/adress/` och `drivers/karl/` kopplar logiken till Homey och hålls tunna. Kärlen hämtar inget själva: de läser adressenhetens sparade schema och får veta om nya scheman genom `app.schedules`.
 - `widgets/nasta-hamtning/` är widgeten: `api.ts` för data, och `public/` med HTML, ikoner och typsnitt.
+  - **Förhandsvisningarna** (`preview-light.png`, `preview-dark.png`) ritas av `npm run forhandsvisning`. Athoms riktlinjer kräver enkla former utan text, ingen skärmdump och transparent bakgrund, 1024×1024.
+- **Beskrivningen** i `.homeycompose/app.json` ska vara en kort slogan utan appens namn och utan webbadress (Athoms riktlinjer 1.2).
 - `app.json` genereras av CLI:t ur `.homeycompose/` och `drivers/*/driver*.compose.json`. Ändra i compose-filerna.
 - Ikoner och bilder kommer från sidan "Homey · Sophämtning" i `docs/design/sopor-design.pen`:
   - **App-ikonen** (`assets/icon.svg`) är Sopor-symbolen.
