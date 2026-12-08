@@ -30,5 +30,9 @@
   "1.4.0": {
     "en": "Messages from the waste company, for example that collection routes are changing: shown as a warning on the address device, with a new trigger card when a message arrives.",
     "sv": "Meddelanden från avfallsbolaget, till exempel att hämtrutterna läggs om: visas som en varning på adressens enhet, och ett nytt triggerkort går när ett meddelande kommer."
+  },
+  "1.4.1": {
+    "en": "New description and simpler widget previews, following the App Store guidelines.",
+    "sv": "Ny beskrivning och enklare widgetbilder, enligt App Storens riktlinjer."
   }
 }
