@@ -79,3 +79,11 @@ Stickprovet: tio breda sökningar ("vägen 1", "Sk", "berg" …) gav 1 088 adres
 - `inWeeks` i `src/domain/recurrence.test.ts`, också över vecka 53.
 - `handleSearch`, `handleSchedule`, `handleIcs` och API v1 i `src/server/fetchplanner-handlers.test.ts`. Ett id utan träff ger 502.
 - Bevakningen i `scripts/source-checks.test.ts`.
+
+## Fetchplanner v2 (2026-12-09)
+
+Miva bytte 2026-12-07 till appens version 2, samma som FEV har, och appen fick ett nytt id: `12.b0efc71a22b9869f6b58`. Bevakningen rapporterade det som nytt format (#173), eftersom tillståndet för det gamla id:t saknades.
+
+- **Sökningen** ger bara `PickupAddress` och `PickupCity`, alltså ingen frekvens och inga personuppgifter. Adress-id:n ändras inte, eftersom de bygger på adress och ort.
+- **Schemat** har `trips: null` och ger i stället kärl, som hos FEV. Varje kärl listar dessutom sina datum drygt ett år framåt (`pickupDates`). Sopor visar bara de datumen, alla som exakta, och räknar inte fram några. Listan följer helgflyttningar, och slutet flyttas framåt när kalendern hämtas om.
+- Läsningen av turer (`trips`) och frekvenser finns kvar för v1, men ingen källa använder den längre. Fixturerna `miva-v2-sok.html` och `miva-v2-schema.html` är sparade från v2.

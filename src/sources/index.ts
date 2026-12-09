@@ -687,7 +687,7 @@ export const ALL_SOURCES: Source[] = [
       checked: { url: 'https://miva.se/kundservice/kontakta-oss', date: '2026-11-16' },
     },
     kommuner: [{ code: '2284', name: 'Örnsköldsviks kommun' }],
-    config: { system: 'fetchplanner', page: 'https://miva.se/kundservice/sjalvservice/sophamtning/nar-kommer-sopbilen', app: '12.5e486747177feaef88f29850' },
+    config: { system: 'fetchplanner', page: 'https://miva.se/kundservice/sjalvservice/sophamtning/nar-kommer-sopbilen', app: '12.b0efc71a22b9869f6b58' },
     emptyScheduleNote: {
       title: 'Miva visar ingen tömning just nu',
       text: 'Källan har inga planerade tömningar för den här adressen. Miva visar bara villor, radhus och fritidshus med eget kärl. Bor du i flerbostadshus, kontakta Miva.',

@@ -80,7 +80,7 @@ describe('Miva i registret', () => {
   const source = ALL_SOURCES.find((s) => s.id === 'miva')
 
   it('täcker Örnsköldsvik', () => {
-    expect(source).toMatchObject({ name: 'Miva', url: 'https://miva.se', kommuner: [{ code: '2284', name: 'Örnsköldsviks kommun' }], config: { system: 'fetchplanner', page: 'https://miva.se/kundservice/sjalvservice/sophamtning/nar-kommer-sopbilen', app: '12.5e486747177feaef88f29850' } })
+    expect(source).toMatchObject({ name: 'Miva', url: 'https://miva.se', kommuner: [{ code: '2284', name: 'Örnsköldsviks kommun' }], config: { system: 'fetchplanner', page: 'https://miva.se/kundservice/sjalvservice/sophamtning/nar-kommer-sopbilen', app: '12.b0efc71a22b9869f6b58' } })
   })
 
   it('förklarar ett tomt schema', () => {
