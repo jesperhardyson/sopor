@@ -186,6 +186,7 @@ Gäller statiska källor. EDP-källorna hämtas live och behöver inget.
 - [ ] Sätt `validFrom` till det datum då det nya schemat börjar gälla. Från det datumet ersätter den nya filen den gamla, även för adresser som byter trakt.
 - [ ] Behåll samma adress-id och område-id som förra året. Nya adresser får nya id.
 - [ ] För källor med område: kontrollera att områdenas innehåll, veckodagar och nummer är oförändrade innan datumen läggs in. Följer ett område inte med ska det få ett nytt id enligt [reglerna för områdesval](#områdesval-utan-adresser).
+- [ ] Flyttar källan orter mellan områdena men behåller områdenas nummer och veckodagar, får områdena behålla sina id. Rutten är densamma, men hushållen på den är det inte, så lägg ett meddelande i källans `messages` som ber besökarna kontrollera sitt område (Avesta 2027, `nya-trakter-2027`).
 - [ ] Låt förra årets mapp ligga kvar, eftersom kalendrar visar historiken.
 - [ ] Gå igenom källans `messages`. Ta bort ett meddelande som det nya schemat gör inaktuellt, till exempel "Hämtrutterna läggs om", eller sätt dess `validTo` till dagen före det nya schemats `validFrom`.
 - [ ] Kör `npm run lint && npm test && npm run build` och kontrollera några adresser i `npm run dev`.

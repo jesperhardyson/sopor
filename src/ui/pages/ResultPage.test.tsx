@@ -297,9 +297,9 @@ describe('ResultPage', () => {
 
   it('visar källans meddelande medan det gäller', async () => {
     fake = makeProvider({ getAddress: async (id) => ({ ...villa, id, sourceId: 'avesta' }), getSchedule: async () => schedule })
-    renderAt('/avesta/krylbo-storgatan-12b', '2026-11-20')
+    renderAt('/avesta/krylbo-storgatan-12b', '2026-12-20')
     expect(await screen.findByRole('button', { name: 'Lägg till i kalender' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Hämtrutterna läggs om' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Områdena är ändrade från 2027' })).toBeInTheDocument()
   })
 
   it('visar källans meddelande också när schemat inte går att hämta', async () => {
@@ -309,15 +309,15 @@ describe('ResultPage', () => {
         throw new Error('nere')
       },
     })
-    renderAt('/avesta/krylbo-storgatan-12b', '2026-11-20')
+    renderAt('/avesta/krylbo-storgatan-12b', '2026-12-20')
     expect(await screen.findByRole('button', { name: 'Försök igen' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Hämtrutterna läggs om' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Områdena är ändrade från 2027' })).toBeInTheDocument()
   })
 
   it('visar källans meddelande medan schemat laddas', async () => {
     fake = makeProvider({ getAddress: async (id) => ({ ...villa, id, sourceId: 'avesta' }) })
-    renderAt('/avesta/krylbo-storgatan-12b', '2026-11-20')
-    expect(await screen.findByRole('heading', { name: 'Hämtrutterna läggs om' })).toBeInTheDocument()
+    renderAt('/avesta/krylbo-storgatan-12b', '2026-12-20')
+    expect(await screen.findByRole('heading', { name: 'Områdena är ändrade från 2027' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Lägg till i kalender' })).toBeNull()
   })
 
@@ -325,7 +325,7 @@ describe('ResultPage', () => {
     fake = makeProvider({ getAddress: async (id) => ({ ...villa, id, sourceId: 'avesta' }), getSchedule: async () => schedule })
     renderAt('/avesta/krylbo-storgatan-12b', '2026-10-30')
     expect(await screen.findByRole('button', { name: 'Lägg till i kalender' })).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Hämtrutterna läggs om' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Områdena är ändrade från 2027' })).toBeNull()
   })
 
   it('låter inte punkten före en del i underrubriken krympa, så att texten inte klipps när den bryts', async () => {
@@ -538,10 +538,10 @@ describe('ResultPage för ett område', () => {
   })
 
   it('visar nästa tömning först, sedan källans meddelande och sist området ihopfällt', async () => {
-    fake = areaProvider({ getSchedule: async () => ({ ...areaSchedule, events: [{ date: '2026-11-24', fractions: ['mat'] }] }) })
-    renderAt('/avesta/trakt-7', '2026-11-20')
+    fake = areaProvider({ getSchedule: async () => ({ ...areaSchedule, events: [{ date: '2026-12-22', fractions: ['mat'] }] }) })
+    renderAt('/avesta/trakt-7', '2026-12-20')
     const next = await screen.findByRole('region', { name: 'Nästa tömning' })
-    const message = await screen.findByRole('heading', { name: 'Hämtrutterna läggs om' })
+    const message = await screen.findByRole('heading', { name: 'Områdena är ändrade från 2027' })
     const area = await screen.findByRole('group', { name: /Om Trakt 7/ })
     const before = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
     expect(before(next, message)).toBe(true)

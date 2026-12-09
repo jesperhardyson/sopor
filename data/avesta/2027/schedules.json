@@ -1,0 +1,1950 @@
+{
+  "year": 2027,
+  "source": "Avesta Vatten och Avfall, Hämtdagar för mat- och restavfall samt papper- och plastförpackningar 2027 (hamtschema-smahus-avesta-2027.pdf) och Traktindelning för hämtschema småhus Avesta 2027, version 2 (traktindelning-smahus-2027.pdf)",
+  "validFrom": "2027-01-01",
+  "validTo": "2028-01-13",
+  "updatedAt": "2026-12-09",
+  "note": "Påminnelse: ställ ut kärlen senast 06.00 på tömningsdagen.",
+  "schedules": {
+    "trakt-1": {
+      "name": "Område 1",
+      "events": [
+        {
+          "date": "2027-01-11",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-01-25",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-02-08",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-02-22",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-03-08",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-03-22",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-04-05",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-04-19",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-05-03",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-05-17",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-05-31",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-06-14",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-06-28",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-07-12",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-07-26",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-08-09",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-08-23",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-09-06",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-09-20",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-10-04",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-10-18",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-11-01",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-11-15",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-11-29",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-12-13",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-12-27",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2028-01-10",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        }
+      ]
+    },
+    "trakt-2": {
+      "name": "Område 2",
+      "events": [
+        {
+          "date": "2027-01-12",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-01-26",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-02-09",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-02-23",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-03-09",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-03-23",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-04-06",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-04-20",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-05-04",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-05-18",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-06-01",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-06-15",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-06-29",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-07-13",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-07-27",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-08-10",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-08-24",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-09-07",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-09-21",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-10-05",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-10-19",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-11-02",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-11-16",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-11-30",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-12-14",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-12-28",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2028-01-11",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        }
+      ]
+    },
+    "trakt-3": {
+      "name": "Område 3",
+      "events": [
+        {
+          "date": "2027-01-13",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-01-27",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-02-10",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-02-24",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-03-10",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-03-24",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-04-07",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-04-21",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-05-05",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-05-19",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-06-02",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-06-16",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-06-30",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-07-14",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-07-28",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-08-11",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-08-25",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-09-08",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-09-22",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-10-06",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-10-20",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-11-03",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-11-17",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-12-01",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-12-15",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-12-29",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2028-01-12",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        }
+      ]
+    },
+    "trakt-4": {
+      "name": "Område 4",
+      "events": [
+        {
+          "date": "2027-01-14",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-01-28",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-02-11",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-02-25",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-03-11",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-03-25",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-04-08",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-04-22",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-05-06",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-05-20",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-06-03",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-06-17",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-07-01",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-07-15",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-07-29",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-08-12",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-08-26",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-09-09",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-09-23",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-10-07",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-10-21",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-11-04",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-11-18",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-12-02",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-12-16",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-12-30",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2028-01-13",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        }
+      ]
+    },
+    "trakt-5": {
+      "name": "Område 5",
+      "events": [
+        {
+          "date": "2027-01-01",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-01-15",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-01-29",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-02-12",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-02-26",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-03-12",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-03-26",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-04-09",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-04-23",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-05-07",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-05-21",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-06-04",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-06-18",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-07-02",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-07-16",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-07-30",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-08-13",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-08-27",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-09-10",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-09-24",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-10-08",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-10-22",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-11-05",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-11-19",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-12-03",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-12-17",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-12-31",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        }
+      ]
+    },
+    "trakt-6": {
+      "name": "Område 6",
+      "events": [
+        {
+          "date": "2027-01-04",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-01-18",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-02-01",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-02-15",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-03-01",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-03-15",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-03-29",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-04-12",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-04-26",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-05-10",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-05-24",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-06-07",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-06-21",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-07-05",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-07-19",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-08-02",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-08-16",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-08-30",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-09-13",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-09-27",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-10-11",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-10-25",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-11-08",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-11-22",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-12-06",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-12-20",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2028-01-03",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        }
+      ]
+    },
+    "trakt-7": {
+      "name": "Område 7",
+      "events": [
+        {
+          "date": "2027-01-05",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-01-19",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-02-02",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-02-16",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-03-02",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-03-16",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-03-30",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-04-13",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-04-27",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-05-11",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-05-25",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-06-08",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-06-22",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-07-06",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-07-20",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-08-03",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-08-17",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-08-31",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-09-14",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-09-28",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-10-12",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-10-26",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-11-09",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-11-23",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-12-07",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-12-21",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2028-01-04",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        }
+      ]
+    },
+    "trakt-8": {
+      "name": "Område 8",
+      "events": [
+        {
+          "date": "2027-01-06",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-01-20",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-02-03",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-02-17",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-03-03",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-03-17",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-03-31",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-04-14",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-04-28",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-05-12",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-05-26",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-06-09",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-06-23",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-07-07",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-07-21",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-08-04",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-08-18",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-09-01",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-09-15",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-09-29",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-10-13",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-10-27",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-11-10",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-11-24",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-12-08",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-12-22",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2028-01-05",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        }
+      ]
+    },
+    "trakt-9": {
+      "name": "Område 9",
+      "events": [
+        {
+          "date": "2027-01-07",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-01-21",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-02-04",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-02-18",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-03-04",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-03-18",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-04-01",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-04-15",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-04-29",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-05-13",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-05-27",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-06-10",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-06-24",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-07-08",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-07-22",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-08-05",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-08-19",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-09-02",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-09-16",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-09-30",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-10-14",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-10-28",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-11-11",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-11-25",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-12-09",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-12-23",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2028-01-06",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        }
+      ]
+    },
+    "trakt-10": {
+      "name": "Område 10",
+      "events": [
+        {
+          "date": "2027-01-08",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-01-22",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-02-05",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-02-19",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-03-05",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-03-19",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-04-02",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-04-16",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-04-30",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-05-14",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-05-28",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-06-11",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-06-25",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-07-09",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-07-23",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-08-06",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-08-20",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-09-03",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-09-17",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-10-01",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-10-15",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-10-29",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-11-12",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2027-11-26",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        },
+        {
+          "date": "2027-12-10",
+          "fractions": [
+            "mat",
+            "papper"
+          ]
+        },
+        {
+          "date": "2027-12-24",
+          "fractions": [
+            "mat",
+            "plast"
+          ]
+        },
+        {
+          "date": "2028-01-07",
+          "fractions": [
+            "mat",
+            "rest"
+          ]
+        }
+      ]
+    }
+  }
+}
