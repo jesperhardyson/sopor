@@ -118,6 +118,10 @@
       "destination": "/kommuner/:slug/index.html"
     },
     {
+      "source": "/kallor",
+      "destination": "/kallor/index.html"
+    },
+    {
       "source": "/integritet",
       "destination": "/integritet/index.html"
     },
