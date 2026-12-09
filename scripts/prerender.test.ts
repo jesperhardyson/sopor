@@ -4,7 +4,7 @@ import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { KommunPage } from '@/data/kommun-pages'
 import { embeddedData } from '@/ui/kommun/embedded'
-import { renderKommunerHtml, renderKommunHtml, renderPrivacyHtml, sitemapXml } from './prerender'
+import { renderKallorHtml, renderKommunerHtml, renderKommunHtml, renderPrivacyHtml, sitemapXml } from './prerender'
 
 const root = path.resolve(import.meta.dirname, '..')
 const template = readFileSync(path.join(root, 'index.html'), 'utf8')
@@ -112,6 +112,27 @@ describe('renderKommunerHtml', () => {
   })
 })
 
+describe('renderKallorHtml', () => {
+  const html = renderKallorHtml(template, [uppsala, goteborg])
+
+  it('sätter titel, beskrivning och sin egen adress', () => {
+    expect(html).toContain('<title>Källor – Sopor</title>')
+    expect(meta(html, 'name="description"')).toBe('Sopor är inofficiell och hämtar schemana från kommunernas och avfallsbolagens egna uppgifter. Här finns länkar till alla källor.')
+    expect(html).toContain('<link rel="canonical" href="https://sopor.hardyson.se/kallor" />')
+  })
+
+  it('har länkarna till källorna i HTML:en, så att de syns utan JavaScript', () => {
+    expect(rootContent(html)).toContain('href="https://www.uppsalavatten.se"')
+    expect(rootContent(html)).toContain('href="/kommuner/uppsala-kommun"')
+  })
+
+  it('bäddar in källorna så att appen kan ta över', () => {
+    document.body.innerHTML = html.match(/<script type="application\/json"[\s\S]*?<\/script>/)![0]
+    expect(embeddedData('/kallor')).toEqual([{ name: 'Uppsala Vatten', url: 'https://www.uppsalavatten.se', kommuner: [{ name: 'Uppsala kommun', slug: 'uppsala-kommun' }] }])
+    document.body.innerHTML = ''
+  })
+})
+
 describe('renderPrivacyHtml', () => {
   const html = renderPrivacyHtml(template)
 
@@ -138,7 +159,7 @@ describe('sitemapXml', () => {
   it('listar sajtens sidor och alla kommuner', () => {
     const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1])
     expect(urls).toEqual(
-      ['/', '/om', '/integritet', '/bidra', '/kommuner', '/kommuner/uppsala-kommun', '/kommuner/goteborgs-kommun'].map((p) => `https://sopor.hardyson.se${p}`),
+      ['/', '/om', '/integritet', '/bidra', '/kommuner', '/kallor', '/kommuner/uppsala-kommun', '/kommuner/goteborgs-kommun'].map((p) => `https://sopor.hardyson.se${p}`),
     )
   })
 
