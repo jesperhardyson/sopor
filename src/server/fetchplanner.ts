@@ -134,6 +134,8 @@ export interface PlannerTrip {
   first: string
   next?: string
   ownNext?: boolean
+  /** Kärlets alla kommande datum, när källan listar dem (Miva sedan v2). */
+  dates?: string[]
 }
 
 /** Källans tidpunkt för midnatt svensk tid ("2026-11-22T23:00:00.000Z") som datum. */
@@ -150,8 +152,8 @@ function stockholmDate(app: PlannerApp, iso: unknown): string {
  */
 export async function plannerTrips(app: PlannerApp, a: Pick<PlannerAddress, 'address' | 'city'>, fetchFn?: typeof fetch, timeoutMs = 5000): Promise<PlannerTrip[]> {
   const state = await plannerPage(app, `/details/${a.address}`, { city: a.city.toLocaleUpperCase('sv') }, fetchFn, timeoutMs)
-  if (!Array.isArray(state.trips)) throw unknownFormat(app)
-  if (state.trips.length > 0) {
+  if (state.trips != null && !Array.isArray(state.trips)) throw unknownFormat(app)
+  if (Array.isArray(state.trips) && state.trips.length > 0) {
     return (state.trips as Record<string, unknown>[]).map((t) => {
       if (!isText(t?.text) || !Array.isArray(t.containers)) throw unknownFormat(app)
       const types = (t.containers as Record<string, unknown>[]).map((c) => c?.typeText)
@@ -159,14 +161,16 @@ export async function plannerTrips(app: PlannerApp, a: Pick<PlannerAddress, 'add
       return { text: t.text, types: [...new Set(types)], first: stockholmDate(app, t.pickupDateIso), ...(t.nextPickupDateIso != null && { next: stockholmDate(app, t.nextPickupDateIso) }) }
     })
   }
-  // FEV: turerna är tomma och datumen står på varje kärl. Ett kärl utan planerad tömning har inga
-  // datum, eller tomma texter i stället för datum ("pickupDateIso": "").
+  // FEV och Miva v2: turerna saknas och datumen står på varje kärl. Ett kärl utan planerad tömning har
+  // inga datum, eller tomma texter i stället för datum ("pickupDateIso": ""). Miva listar dessutom
+  // kärlets alla datum drygt ett år framåt (pickupDates).
   if (!Array.isArray(state.containers)) return []
   return (state.containers as Record<string, unknown>[]).flatMap((c): PlannerTrip[] => {
     if (!isText(c?.typeText)) throw unknownFormat(app)
     const dates = [c.pickupDateIso, c.nextPickupDateIso].filter((d) => d != null && d !== '').map((d) => stockholmDate(app, d))
     if (dates.length === 0) return []
-    return [{ text: '', types: [c.typeText], first: dates[0], ...(dates[1] && { next: dates[1] }), ownNext: true }]
+    const listed = Array.isArray(c.pickupDates) ? (c.pickupDates as Record<string, unknown>[]).map((p) => stockholmDate(app, p?.dateIso)) : []
+    return [{ text: '', types: [c.typeText], first: dates[0], ...(dates[1] && { next: dates[1] }), ownNext: true, ...(listed.length > 0 && { dates: listed }) }]
   })
 }
 
@@ -182,12 +186,14 @@ const own = (dates: (string | undefined)[]): ExpandedPickup[] => dates.filter((d
 const isSeasonal = (types: string[]) => types.some((t) => /trädgård/i.test(t))
 
 /**
- * Ett kärl med två egna datum (FEV). Steget mellan dem är frekvensen. Är det 1–6 hela veckor räknas
+ * Ett kärl med två egna datum (FEV), eller med källans lista (Miva). Steget mellan dem är frekvensen. Är det 1–6 hela veckor räknas
  * datum fram med samma steg. Annars har en tömning flyttats, och då visas bara källans datum. FEV
  * tömmer också på röda dagar (papper på juldagen 2026), så en helgdag emellan betyder inte att en
  * tömning har hoppats över.
  */
 function containerDates(t: PlannerTrip): ExpandedPickup[] {
+  // Listar källan kärlets datum (Miva v2) visas bara de. Listan räcker drygt ett år och följer helgflyttningar.
+  if (t.dates) return own(t.dates)
   if (!t.next || isSeasonal(t.types)) return own([t.first, t.next])
   const weeks = (Date.parse(t.next) - Date.parse(t.first)) / (7 * 86_400_000)
   if (!Number.isInteger(weeks) || weeks < 1 || weeks > 6) return own([t.first, t.next])

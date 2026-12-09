@@ -159,6 +159,48 @@ describe('plannerTrips', () => {
   })
 })
 
+describe('Fetchplanner v2 (Miva sedan 2026-12)', () => {
+  const MIVA_V2 = { page: MIVA.page, app: '12.b0efc71a22b9869f6b58' }
+
+  it('ger träffarna utan frekvens, eftersom v2 bara har adress och ort', async () => {
+    const found = await plannerSearch(MIVA_V2, 'Nygatan', respond(fixture('miva-v2-sok.html')))
+    expect(found.map((a) => [a.address, a.city, a.frequencies])).toContainEqual(['Nygatan 2', 'ÖRNSKÖLDSVIK', []])
+  })
+
+  it('hittar adressen från samma id som förut, med en enda sökning', async () => {
+    const fetchFn = respond(fixture('miva-v2-sok.html'))
+    expect(await plannerFind(MIVA_V2, NYGATAN_2, fetchFn)).toMatchObject({ address: 'Nygatan 2', city: 'ÖRNSKÖLDSVIK' })
+    expect(fetchFn).toHaveBeenCalledTimes(1)
+  })
+
+  it('läser kärlens alla datum när turerna saknas', async () => {
+    const trips = await plannerTrips(MIVA_V2, { address: 'Nygatan 2', city: 'ÖRNSKÖLDSVIK' }, respond(fixture('miva-v2-schema.html')))
+    expect(trips).toHaveLength(4)
+    expect(trips[0]).toEqual({
+      text: '',
+      types: ['Restavfall'],
+      first: '2026-12-14',
+      next: '2026-12-21',
+      ownNext: true,
+      dates: ['2026-12-14', '2026-12-21', '2026-12-28', '2027-01-04', '2027-01-11'],
+    })
+    expect(trips[2].dates).toEqual(['2026-12-21', '2027-01-04', '2027-01-18', '2027-02-01', '2027-02-15'])
+  })
+
+  it('visar exakt källans datum, utan framräknade', async () => {
+    const trips = await plannerTrips(MIVA_V2, { address: 'Nygatan 2', city: 'ÖRNSKÖLDSVIK' }, respond(fixture('miva-v2-schema.html')))
+    const { events } = plannerSchedule(trips, [], '2026-12-09')
+    expect(events.map((e) => e.date)).toEqual(['2026-12-14', '2026-12-21', '2026-12-28', '2027-01-04', '2027-01-11', '2027-01-18', '2027-02-01', '2027-02-15'])
+    expect(events.every((e) => !e.estimated)).toBe(true)
+    expect(events[0].fractions).toEqual(['rest', 'mat'])
+  })
+
+  it('kastar SourceError för ett datum i listan som inte går att läsa', async () => {
+    const body = page({ trips: null, containers: [{ typeText: 'Restavfall', pickupDateIso: '2026-12-13T23:00:00.000Z', pickupDates: [{ dateIso: 'snart' }] }] })
+    await expect(plannerTrips(MIVA, { address: 'Nygatan 2', city: 'ÖRNSKÖLDSVIK' }, respond(body))).rejects.toThrow(SourceError)
+  })
+})
+
 describe('plannerSchedule', () => {
   const TODAY = '2026-11-16'
   const trip = (first: string, next?: string, types = ['Restavfall', 'Matavfall'], text = 'måndag udda veckor'): PlannerTrip => ({ text, types, first, next })
