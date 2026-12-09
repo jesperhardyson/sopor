@@ -146,14 +146,14 @@ export const ALL_SOURCES: Source[] = [
       title: 'Schemat för nästa år är inte publicerat än',
       text: 'Avesta Vatten publicerar hämtschemat ett år i taget. Datumen visas här när det nya schemat finns.',
     },
-    // Enligt Avesta Vatten och Avfall i mejl 2026-11-17. Byt mot det nya schemat när det finns.
+    // Traktindelningen 2027 flyttar orter mellan områdena, men id:n följer trakternas nummer och veckodagar.
     messages: [
       {
-        id: 'nya-rutter-2026',
-        title: 'Hämtrutterna läggs om',
-        text: 'Avesta Vatten och Avfall lägger om hämtrutterna under hösten 2026 när kärlen för förpackningar ställs ut. Schemat här kan bli fel. Kontrollera dina tömningsdagar på Mina sidor hos Avesta Vatten.',
-        url: 'https://avestavatten.se/avfall/Narsorterat/',
-        validFrom: '2026-11-17',
+        id: 'nya-trakter-2027',
+        title: 'Områdena är ändrade från 2027',
+        text: 'Avesta Vatten och Avfall har ändrat traktindelningen från januari 2027, och nästan alla byter mellan jämn och udda vecka. Har du valt område här tidigare, kontrollera i listan att din ort fortfarande hör till samma område. Får du ny hämtdag skickar Avesta Vatten ett brev under vecka 51–52.',
+        url: 'https://avestavatten.se/avfall/sortera-ratt-ar-latt/hamtningsschema/',
+        validFrom: '2026-12-09',
         validTo: '2027-03-31',
       },
     ],

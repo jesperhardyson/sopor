@@ -82,14 +82,14 @@ describe('AreaPage', () => {
   })
 
   it('visar källans meddelanden bara medan de gäller', async () => {
-    show('/avesta/omraden', '2026-11-20')
-    expect(await screen.findByRole('heading', { name: 'Hämtrutterna läggs om' })).toBeInTheDocument()
+    show('/avesta/omraden', '2026-12-20')
+    expect(await screen.findByRole('heading', { name: 'Områdena är ändrade från 2027' })).toBeInTheDocument()
   })
 
   it('visar inget meddelande innan det börjar gälla', async () => {
     show()
     expect(await screen.findByRole('heading', { name: 'Välj ditt område' })).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Hämtrutterna läggs om' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Områdena är ändrade från 2027' })).toBeNull()
   })
 
   it('visar alla platser, så att man kan hitta sitt område i listan', async () => {
