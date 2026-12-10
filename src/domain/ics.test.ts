@@ -225,3 +225,18 @@ describe('buildIcs när området läggs ner', () => {
     expect(buildIcs({ address, kommunName: 'Avesta kommun', schedule, chooseAgain: undefined })).toBe(ics())
   })
 })
+
+describe('buildIcs när orter har flyttat', () => {
+  it('märker första tömningen från bytesdagen, i rubriken och i påminnelsen', () => {
+    const text = buildIcs({ address, kommunName: 'Avesta kommun', schedule, checkAreaFrom: '2026-11-20', reminder: 'kvall-20' })
+    const first = vevent(text, '2026-11-25')
+    expect(first.find((l) => l.startsWith('SUMMARY:'))).toMatch(/^SUMMARY:Sopor: .+ – kontrollera ditt område$/)
+    expect(first.filter((l) => l.startsWith('DESCRIPTION:') && l.endsWith('– kontrollera ditt område'))).toHaveLength(1)
+    expect(vevent(text, '2026-11-11').find((l) => l.startsWith('SUMMARY:'))).not.toContain('kontrollera')
+    expect(vevent(text, '2027-01-07').find((l) => l.startsWith('SUMMARY:'))).not.toContain('kontrollera')
+  })
+
+  it('ändrar inget utan checkAreaFrom', () => {
+    expect(buildIcs({ address, kommunName: 'Avesta kommun', schedule, checkAreaFrom: undefined })).toBe(ics())
+  })
+})

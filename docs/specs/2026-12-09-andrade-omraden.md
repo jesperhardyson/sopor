@@ -118,6 +118,8 @@ Sajten byggs bara vid deploy, och ingen schemalagd ombyggnad finns. Därför bä
 
 Meddelandena läggs i kalenderfilens tömningar inom sin period, som källans meddelanden gör i dag (`src/domain/ics.ts`).
 
+**Tillägg 2026-12-10:** I fall (b) räcker inte texten i tömningarnas beskrivning, eftersom nästan ingen läser den. Den första tömningen från `date` i varje område med flyttade orter får därför tillägget " – kontrollera ditt område" i rubriken och i påminnelsen. Påminnelsen är det som syns som notis i telefonen. Det blir ingen egen händelse, eftersom en händelse samma dag som en tömning skulle få samma UID (`<område-id>-<datum>`).
+
 ## API v1
 
 Alla ändringar lägger till. Inget befintligt fält byter form eller betydelse.
