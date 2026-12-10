@@ -198,3 +198,30 @@ describe('buildIcs med meddelanden från källan', () => {
     expect(vevent(later, '2026-11-24')).toContain('DTSTAMP:20261122T000000Z')
   })
 })
+
+describe('buildIcs när området läggs ner', () => {
+  const chooseAgain = {
+    date: '2027-02-01',
+    text: 'Från 1 februari 2027 ersätts område 4 av område 9. Välj område igen.',
+    url: 'https://sopor.hardyson.se/avesta/trakt-4',
+  }
+
+  it('har en händelse på bytesdagen som ber om nytt område, utan påminnelse', () => {
+    const text = buildIcs({ address, kommunName: 'Avesta kommun', schedule, chooseAgain, reminder: 'kvall-och-morgon' })
+    expect(vevent(text, '2027-02-01')).toEqual([
+      'BEGIN:VEVENT',
+      'UID:krylbo-storgatan-12b-2027-02-01@sopor.hardyson.se',
+      'DTSTAMP:20261029T000000Z',
+      'DTSTART;VALUE=DATE:20270201',
+      'DTEND;VALUE=DATE:20270202',
+      'SUMMARY:Sopor: välj område igen',
+      'DESCRIPTION:Från 1 februari 2027 ersätts område 4 av område 9. Välj område igen.\\nhttps://sopor.hardyson.se/avesta/trakt-4',
+      'TRANSP:TRANSPARENT',
+      'END:VEVENT',
+    ])
+  })
+
+  it('ändrar inget utan chooseAgain', () => {
+    expect(buildIcs({ address, kommunName: 'Avesta kommun', schedule, chooseAgain: undefined })).toBe(ics())
+  })
+})

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it, vi, type Mock } from 'vitest'
 import { FRACTIONS } from '../domain/fractions.js'
+import type { AreasIndexFile } from '../data/static-format.js'
 import type { Source } from '../sources/index.js'
 import type { HandlerOptions } from './handlers.js'
 import { addressCacheControl, handleV1Address, handleV1Areas, handleV1NotFound, handleV1Search, handleV1Sources, v1, v1Error } from './v1.js'
@@ -387,6 +388,8 @@ describe('handleV1Areas', () => {
       places: ['Fors', 'Nordanö'],
       otherDays: ['Norrgatan har hämtning på tisdagar.'],
       searchTerms: ['Fors', 'Nordanö', 'Norrgatan', 'trakt 3'],
+      retiredOn: null,
+      replacedBy: null,
     })
     expect(body.addresses[1].area).toMatchObject({ day: 'Måndag, ojämn vecka', label: null, places: [] })
   })
@@ -759,6 +762,8 @@ describe('områden som träffar', () => {
       places: ['Avesta tätort', 'Östanfors'],
       otherDays: ['Till exempel Bodgatan (onsdag, jämn vecka).'],
       searchTerms: ['Avesta tätort', 'Östanfors', 'Stallgatan', 'trakt 7'],
+      retiredOn: null,
+      replacedBy: null,
     })
   })
 
@@ -812,5 +817,100 @@ describe('källornas meddelanden', () => {
     expect(byId.avesta).toEqual([NU, SNART])
     expect(byId.uppsala).toEqual([])
     expect((await (await v1(handleV1Sources)(get('/api/v1/kallor'), at('2026-11-15T10:00:00Z'))).json()).sources.find((s: { id: string }) => s.id === 'avesta').messages).toEqual([SNART])
+  })
+})
+
+describe('ändrade områden', () => {
+  const MOVED = {
+    id: 'omrade-2027-trakt-3',
+    title: 'Orter har flyttat till eller från området',
+    text: 'Från 1 januari 2027 har Byn flyttat hit från område 7. Bor du på någon av orterna, välj område igen.',
+    url: null,
+    validFrom: '2026-10-20',
+    validTo: '2027-04-01',
+  }
+  const RETIRED = { publishedOn: '2026-10-15', on: '2026-11-01', replacedBy: ['trakt-3', 'utan-etikett'] }
+  const omraden = files['/data/avesta/omraden.json'] as AreasIndexFile
+  const changed: Record<string, unknown> = {
+    ...files,
+    '/data/avesta/omraden.json': {
+      ...omraden,
+      areas: omraden.areas.map((a) =>
+        a.id === 'trakt-3' ? { ...a, messages: [{ ...MOVED, url: undefined }] } : a.id === 'trakt-7' ? { ...a, dates: ['2026-10-20'], retired: RETIRED } : a,
+      ),
+    },
+    '/data/avesta/addresses.json': {
+      sourceId: 'avesta',
+      updatedAt: '2026-01-01',
+      addresses: [
+        ['trakt-7', 'Avesta tätort', '', ['2026-trakt-7-till-2026-11-01'], { detail: 'Tisdag, jämn vecka · Trakt 7', searchTerms: ['Trakt 7', 'Stallgatan'], retiredOn: '2026-11-01' }],
+        ['trakt-3', 'Fors, Nordanö m.fl.', '', ['2026-trakt-3'], { detail: 'Onsdag, udda vecka · Trakt 3', searchTerms: ['Fors'] }],
+      ],
+    },
+    '/data/avesta/schedules/2026-trakt-3.json': {
+      id: '2026-trakt-3', validFrom: '2026-01-01', validTo: '2026-12-31', updatedAt: '2026-01-01', bins: [],
+      events: [event('2026-11-10')],
+    },
+    '/data/avesta/schedules/2026-trakt-7-till-2026-11-01.json': {
+      id: '2026-trakt-7-till-2026-11-01', validFrom: '2026-01-01', validTo: '2026-10-31', updatedAt: '2026-01-01', bins: [],
+      events: [event('2026-10-20')],
+    },
+  }
+  const changedFetch = (async (input: string | URL | Request, init?: RequestInit) => {
+    const url = new URL(String(input))
+    if (url.host === 'preview.test' && changed[url.pathname]) return json(changed[url.pathname])
+    return fetchFn(input, init)
+  }) as typeof fetch
+  const at = (iso: string) => ({ ...opts, fetchFn: changedFetch, now: new Date(iso) })
+  const addressAt = async (iso: string, id = 'trakt-7') => {
+    const res = await v1(handleV1Address)(get(`/api/v1/adress?source=avesta&id=${id}`), at(iso))
+    return { status: res.status, body: await res.json() }
+  }
+  const NU = { id: 'nu', title: 'Nu', text: 'Gäller i oktober.', url: 'https://avesta.test/nyheter', validFrom: '2026-10-01', validTo: '2026-10-31' }
+
+  it('ger områdets meddelanden efter källans, sorterade på validFrom', async () => {
+    expect((await addressAt('2026-10-30T10:00:00Z', 'trakt-3')).body.messages).toEqual([NU, MOVED])
+    expect((await addressAt('2026-10-19T10:00:00Z', 'trakt-3')).body.messages).toEqual([NU])
+  })
+
+  it('ger ett vanligt område retiredOn och replacedBy null', async () => {
+    const { area } = (await addressAt('2026-10-30T10:00:00Z', 'trakt-3')).body
+    expect(area).toMatchObject({ retiredOn: null, replacedBy: null })
+  })
+
+  it('pekar ut efterföljarna till ett område som läggs ner', async () => {
+    const { body } = await addressAt('2026-10-30T10:00:00Z')
+    expect(body.area.retiredOn).toBe('2026-11-01')
+    expect(body.area.replacedBy).toEqual([
+      { id: 'trakt-3', name: 'Fors, Nordanö m.fl.', label: 'Trakt 3', day: 'Onsdag, udda vecka', url: 'https://preview.test/api/v1/adress/avesta/trakt-3' },
+      { id: 'utan-etikett', name: 'Dalsbyn m.fl.', label: null, day: 'Måndag, ojämn vecka', url: 'https://preview.test/api/v1/adress/avesta/utan-etikett' },
+    ])
+  })
+
+  it('väntar med efterföljarna till publishedOn', async () => {
+    const { area } = (await addressAt('2026-10-14T10:00:00Z')).body
+    expect(area).toMatchObject({ retiredOn: null, replacedBy: null })
+  })
+
+  it('svarar 200 utan hämtningar efter bytet', async () => {
+    const { status, body } = await addressAt('2026-11-05T10:00:00Z')
+    expect(status).toBe(200)
+    expect(body.events).toEqual([])
+    expect(body.schedule).toEqual({ until: '2026-10-31', reason: 'Området är nedlagt. Välj ett nytt område.' })
+    expect(body.area.replacedBy).toHaveLength(2)
+  })
+
+  it('listar inte ett nedlagt område i /omraden efter bytet', async () => {
+    const ids = async (iso: string) =>
+      (await (await v1(handleV1Areas)(get('/api/v1/omraden?plats=Avesta'), at(iso))).json()).addresses.map((a: { id: string }) => a.id)
+    expect(await ids('2026-10-30T10:00:00Z')).toContain('trakt-7')
+    expect(await ids('2026-11-05T10:00:00Z')).not.toContain('trakt-7')
+  })
+
+  it('hittar inte ett nedlagt område i sökningen efter bytet', async () => {
+    const ids = async (iso: string) =>
+      (await (await v1(handleV1Search)(get('/api/v1/sok?q=trakt%207&kalla=avesta'), at(iso))).json()).addresses.map((a: { id: string }) => a.id)
+    expect(await ids('2026-10-30T10:00:00Z')).toContain('trakt-7')
+    expect(await ids('2026-11-05T10:00:00Z')).not.toContain('trakt-7')
   })
 })

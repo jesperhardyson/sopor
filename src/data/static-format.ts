@@ -1,11 +1,13 @@
 // Filformatet för den statiska providern: källfilerna i data/<kommun>/<år>/
 // och de genererade filerna i public/. Används av build-skriptet och providern.
 
+import { movedMessage, retiredMessage, type AreaChange } from '@/domain/area-changes'
 import { areaDetail } from '@/domain/areas'
-import { isValidDate } from '@/domain/dates'
+import { addDays, isValidDate } from '@/domain/dates'
 import { isFractionId } from '@/domain/fractions'
 import { buildIcs } from '@/domain/ics'
 import { mergeParts } from '@/domain/schedule'
+import type { SourceMessage } from '@/domain/messages'
 import type { Area, Bin, PickupEvent, SchedulePart } from '@/domain/types'
 import { areaNoticeText, type Source } from '@/sources'
 
@@ -66,7 +68,7 @@ export interface AddressIndexFile {
     street: string,
     locality: string,
     scheduleRefs: string[],
-    area?: { detail: string; searchTerms: string[] },
+    area?: { detail: string; searchTerms: string[]; retiredOn?: string },
   ][]
 }
 
@@ -196,6 +198,7 @@ const unique = (values: string[]) => [...new Set(values)]
 export function buildMunicipality(
   years: { year: number; schedules: SchedulesFile; addresses: AddressRow[]; areas?: AreasFile }[],
   source: Source,
+  changes?: { changes: AreaChange[] },
 ): {
   index: AddressIndexFile
   areas?: AreasIndexFile
@@ -206,9 +209,10 @@ export function buildMunicipality(
   const scheduleFiles = new Map<string, ScheduleFile>()
   const addresses = new Map<
     string,
-    { street: string; locality: string; refs: string[]; area?: { detail: string; searchTerms: string[] } }
+    { street: string; locality: string; refs: string[]; area?: { detail: string; searchTerms: string[]; retiredOn?: string } }
   >()
   const areas = new Map<string, Area>()
+  const areaYears: { validFrom: string; year: number; ids: Set<string> }[] = []
   let areasText: Pick<AreasFile, 'explanation' | 'help'> | undefined
 
   for (const { year, schedules, addresses: rows, areas: areaFile } of sorted) {
@@ -242,6 +246,7 @@ export function buildMunicipality(
 
     if (areaFile) {
       areasText = { explanation: areaFile.explanation, help: areaFile.help }
+      areaYears.push({ validFrom: schedules.validFrom, year, ids: new Set(areaFile.areas.map((a) => a.id)) })
       const owner = new Map<string, string>()
       for (const row of areaFile.areas) {
         const schedule = schedules.schedules[row.schedule]
@@ -278,6 +283,10 @@ export function buildMunicipality(
     }
   }
 
+  const areaMessages = changes?.changes.length
+    ? applyAreaChanges(changes.changes, { areas, addresses, scheduleFiles, areaYears })
+    : new Map<string, { messages: SourceMessage[]; chooseAgain?: { date: string; text: string } }>()
+
   const index: AddressIndexFile = {
     sourceId: source.id,
     updatedAt: sorted.map((y) => y.schedules.updatedAt).sort().at(-1) ?? '',
@@ -293,7 +302,11 @@ export function buildMunicipality(
       kommunName: source.kommuner[0]?.name ?? source.name,
       schedule: mergeParts(a.refs.map((ref) => scheduleFiles.get(ref)!)),
       notice: areaNoticeText(source),
-      messages: source.messages,
+      messages: [...(source.messages ?? []), ...(areaMessages.get(id)?.messages ?? [])],
+      chooseAgain: areaMessages.get(id)?.chooseAgain && {
+        ...areaMessages.get(id)!.chooseAgain!,
+        url: `https://sopor.hardyson.se/${source.id}/${id}`,
+      },
     }),
   }))
 
@@ -303,4 +316,111 @@ export function buildMunicipality(
     scheduleFiles: [...scheduleFiles.values()],
     ics,
   }
+}
+
+/** Områdets namn i löptext: "område 3" ur etiketten "Område 3", annars namnet. */
+function areaName(area: Area): string {
+  return area.label ? area.label[0].toLowerCase() + area.label.slice(1) : area.name
+}
+
+/**
+ * Gör källans ändringsfil till meddelanden och nedläggningar på områdena, klipper de nedlagda
+ * områdenas scheman dagen före bytet och låter en efterföljare med en enda föregångare ärva dess
+ * hämtningar före bytet. Ändrar kartorna på plats och ger varje berört områdes meddelanden och
+ * kalenderhändelse.
+ */
+function applyAreaChanges(
+  changes: AreaChange[],
+  data: {
+    areas: Map<string, Area>
+    addresses: Map<string, { refs: string[]; area?: { detail: string; searchTerms: string[]; retiredOn?: string } }>
+    scheduleFiles: Map<string, ScheduleFile>
+    areaYears: { validFrom: string; year: number; ids: Set<string> }[]
+  },
+): Map<string, { messages: SourceMessage[]; chooseAgain?: { date: string; text: string } }> {
+  const { areas, addresses, scheduleFiles, areaYears } = data
+  const file = 'omradesandringar.json'
+  if (areaYears.length === 0) throw new DataError(`${file}: källan har inga områden`)
+  const years = [...areaYears].sort((a, b) => a.validFrom.localeCompare(b.validFrom))
+  const nameOf = (id: string) => areaName(areas.get(id)!)
+  const result = new Map<string, { messages: SourceMessage[]; chooseAgain?: { date: string; text: string } }>()
+  const add = (id: string, message: SourceMessage) => {
+    const entry = result.get(id) ?? { messages: [] }
+    entry.messages.push(message)
+    result.set(id, entry)
+  }
+
+  for (const change of changes) {
+    const who = `${file}, ändringen "${change.id}"`
+    const yearOfDate = years.filter((y) => y.validFrom <= change.date).at(-1)
+    const exists = (id: string) => {
+      if (!areas.has(id)) throw new DataError(`${who}: området "${id}" finns inte`)
+    }
+    const existsThen = (id: string) => {
+      exists(id)
+      if (!yearOfDate?.ids.has(id)) {
+        throw new DataError(`${who}: området "${id}" finns inte i omraden.json för ${yearOfDate?.year ?? change.date.slice(0, 4)}`)
+      }
+    }
+    for (const m of change.moved) {
+      exists(m.from)
+      existsThen(m.to)
+    }
+    for (const r of change.retired) {
+      exists(r.id)
+      r.replacedBy.forEach(existsThen)
+      const later = years.find((y) => y.validFrom >= change.date && y.ids.has(r.id))
+      if (later) throw new DataError(`${who}: det nedlagda området "${r.id}" finns kvar i omraden.json för ${later.year}`)
+    }
+
+    for (const id of new Set(change.moved.flatMap((m) => [m.from, m.to]))) {
+      const message = movedMessage(change, id, nameOf)
+      if (message) add(id, message)
+    }
+    for (const r of change.retired) {
+      const message = retiredMessage(change, r, nameOf)
+      add(r.id, message)
+      result.get(r.id)!.chooseAgain = { date: change.date, text: message.text }
+    }
+  }
+
+  // Klipp de nedlagda områdena och låt efterföljare med en enda föregångare ärva det klippta schemat.
+  const predecessors = new Map<string, string[]>()
+  for (const r of changes.flatMap((c) => c.retired)) for (const next of r.replacedBy) predecessors.set(next, [...(predecessors.get(next) ?? []), r.id])
+  for (const change of changes) {
+    for (const r of change.retired) {
+      const address = addresses.get(r.id)!
+      const lastDay = addDays(change.date, -1)
+      address.refs = address.refs.map((ref) => {
+        const part = scheduleFiles.get(ref)!
+        if (part.validTo <= lastDay) return ref
+        const id = `${ref}-till-${change.date}`
+        scheduleFiles.set(id, { ...part, id, validTo: lastDay, events: part.events.filter((e) => e.date < change.date) })
+        return id
+      })
+      address.area = { ...address.area!, retiredOn: change.date }
+      const area = areas.get(r.id)!
+      areas.set(r.id, {
+        ...area,
+        dates: area.dates.filter((d) => d < change.date),
+        retired: { publishedOn: change.publishedOn, on: change.date, replacedBy: r.replacedBy },
+      })
+      for (const next of r.replacedBy) {
+        if (predecessors.get(next)?.length !== 1) continue
+        // Efterföljarens egna delar börjar på bytesdagen, så att mergeParts inte låter dem skugga det ärvda.
+        const successor = addresses.get(next)!
+        const own = successor.refs.map((ref) => {
+          const part = scheduleFiles.get(ref)!
+          if (part.validFrom >= change.date) return ref
+          const id = `${ref}-fran-${change.date}`
+          scheduleFiles.set(id, { ...part, id, validFrom: change.date, events: part.events.filter((e) => e.date >= change.date) })
+          return id
+        })
+        successor.refs = [...address.refs, ...own]
+      }
+    }
+  }
+
+  for (const [id, { messages }] of result) areas.set(id, { ...areas.get(id)!, messages })
+  return result
 }

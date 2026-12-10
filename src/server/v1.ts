@@ -116,7 +116,9 @@ export const handleV1Address: V1Handler = async (request, opts = {}) => {
   const today = todayInStockholm(now)
   const { address, schedule } = r
   const path = `${source.id}/${encodeURIComponent(address.id)}`
-  const area = source.selection === 'area' ? await areaDetails(source, address.id, url.origin, opts) : null
+  const areas = source.selection === 'area' ? await areaIndex(source, url.origin, opts) : null
+  const found = areas?.areas.find((a) => a.id === address.id)
+  const retired = found?.retired
   return v1Json(
     {
       today,
@@ -130,9 +132,9 @@ export const handleV1Address: V1Handler = async (request, opts = {}) => {
         ...selectionFields(source),
       },
       ...scheduleBody(schedule, today),
-      schedule: schedule.validTo ? { until: schedule.validTo, reason: source.publishing ?? null } : null,
-      area,
-      messages: v1Messages(activeMessages(source.messages, today)),
+      schedule: schedule.validTo ? { until: schedule.validTo, reason: retired ? RETIRED_REASON : (source.publishing ?? null) } : null,
+      area: found ? v1Area(found, { areas: areas!.areas, today, origin: url.origin, sourceId: source.id }) : null,
+      messages: v1Messages(activeMessages([...(source.messages ?? []), ...(found?.messages ?? [])], today)),
       links: { ics: `${url.origin}/ics/${path}.ics`, web: `${url.origin}/${path}` },
       updatedAt: schedule.updatedAt,
     },
@@ -141,12 +143,12 @@ export const handleV1Address: V1Handler = async (request, opts = {}) => {
   )
 }
 
-/** Områdets detaljer ur samma omraden.json som /omraden. null när filen inte går att läsa, eftersom schemat ändå gäller. */
-async function areaDetails(source: Source, id: string, origin: string, opts: HandlerOptions) {
+const RETIRED_REASON = 'Området är nedlagt. Välj ett nytt område.'
+
+/** Samma omraden.json som /omraden. null när filen inte går att läsa, eftersom schemat ändå gäller. */
+async function areaIndex(source: Source, origin: string, opts: HandlerOptions): Promise<AreasIndexFile | null> {
   try {
-    const index = await siteJson<AreasIndexFile>(origin, `/data/${source.id}/omraden.json`, opts.fetchFn, opts.timeoutMs)
-    const found = index?.areas.find((a) => a.id === id)
-    return found ? v1Area(found) : null
+    return await siteJson<AreasIndexFile>(origin, `/data/${source.id}/omraden.json`, opts.fetchFn, opts.timeoutMs)
   } catch (e) {
     console.error('Områdesfilen gick inte att läsa', e)
     return null
@@ -181,7 +183,10 @@ async function searchStatic(source: Source, query: string, origin: string, opts:
   const index = await siteJson<AddressIndexFile>(origin, `/data/${source.id}/addresses.json`, opts.fetchFn, opts.timeoutMs)
   if (!index) throw new Error(`${source.id} saknar adressfil`)
   const kommun = source.kommuner[0]?.name ?? source.name
-  const addresses = index.addresses.map(([id, street, locality, , area]) => ({
+  const today = todayInStockholm(opts.now ?? new Date())
+  // Ett nedlagt område hittas inte från bytesdagen. Det svarar fortfarande på sin adress.
+  const current = index.addresses.filter(([, , , , area]) => !area?.retiredOn || today < area.retiredOn)
+  const addresses = current.map(([id, street, locality, , area]) => ({
     id,
     street,
     locality,
@@ -319,12 +324,15 @@ export const handleV1Areas: V1Handler = async (request, opts = {}) => {
         help: index.help,
         messages: v1Messages(activeMessages(source.messages, todayInStockholm(now))),
       }
-      if (tomning === null) return { text, hits: index.areas.map((area) => ({ address: toAddress(area), area: v1Area(area) })), covered: null }
-      const result = areasForDate(tomning, index.areas)
+      const today = todayInStockholm(now)
+      const ctx = { areas: index.areas, today, origin: url.origin, sourceId: source.id }
+      const listed = index.areas.filter((a) => !a.retired || today < a.retired.on)
+      if (tomning === null) return { text, hits: listed.map((area) => ({ address: toAddress(area), area: v1Area(area, ctx) })), covered: null }
+      const result = areasForDate(tomning, listed)
       const matches = result.kind === 'found' ? result.matches : []
       return {
         text,
-        hits: matches.map(({ area, previous, next }) => ({ address: toAddress(area), area: v1Area(area), pickups: { previous, next } })),
+        hits: matches.map(({ area, previous, next }) => ({ address: toAddress(area), area: v1Area(area, ctx), pickups: { previous, next } })),
         covered: result.kind !== 'outside',
       }
     }),
@@ -341,8 +349,32 @@ export const handleV1Areas: V1Handler = async (request, opts = {}) => {
   return v1Json({ addresses, failed, dateCovered, sources: texts }, 200, failed.length > 0 ? CACHE_PARTIAL : addressCacheControl(now))
 }
 
-/** Det webbens områdessida visar om ett område. `searchTerms` hittar området också på gator som inte står bland platserna. */
-const v1Area = (a: Area) => ({ day: a.day, label: a.label ?? null, places: a.places, otherDays: a.otherDays, searchTerms: a.searchTerms })
+/**
+ * Det webbens områdessida visar om ett område. `searchTerms` hittar området också på gator som inte står bland platserna.
+ * `retiredOn` och `replacedBy` är satta från dagen källan publicerade nedläggningen.
+ */
+function v1Area(a: Area, ctx: { areas: Area[]; today: string; origin: string; sourceId: string }) {
+  const retired = a.retired && ctx.today >= a.retired.publishedOn ? a.retired : null
+  const successor = (id: string) => {
+    const next = ctx.areas.find((x) => x.id === id)
+    return {
+      id,
+      name: next?.name ?? id,
+      label: next?.label ?? null,
+      day: next?.day ?? null,
+      url: `${ctx.origin}/api/v1/adress/${ctx.sourceId}/${encodeURIComponent(id)}`,
+    }
+  }
+  return {
+    day: a.day,
+    label: a.label ?? null,
+    places: a.places,
+    otherDays: a.otherDays,
+    searchTerms: a.searchTerms,
+    retiredOn: retired?.on ?? null,
+    replacedBy: retired ? retired.replacedBy.map(successor) : null,
+  }
+}
 
 const v1Contact = (c: SourceContact) => ({
   phone: c.phone ?? null,

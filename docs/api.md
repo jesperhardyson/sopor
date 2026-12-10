@@ -203,6 +203,27 @@ Ibland har en källa ett tillfälligt besked, till exempel att hämtrutterna lä
 - `id` är unikt inom källan och återanvänds aldrig. Spara de id:n du redan har visat eller notifierat om, med källans id, så att samma besked inte visas som nytt igen.
 - Listan är sorterad på `validFrom` och sedan `id`.
 
+### När ett område ändras
+
+Källor med områdesval kan ändra sina områden. Sopor säger bara till de områden som berörs:
+
+- **Orter flyttar mellan områden.** Områdets id behålls, och `/adress` får ett meddelande i `messages` (id:t börjar på `omrade-`) som säger vilka orter som har flyttat in och ut. Visa det som andra meddelanden. Den som bor på en ort som har flyttat behöver välja område igen.
+- **Ett område läggs ner, delas eller slås ihop.** Det gamla området svarar fortfarande **200**, för alltid, men har inga hämtningar från `area.retiredOn`. Kalenderfilen får en händelse "Sopor: välj område igen" den dagen. Från dagen källan publicerar ändringen har `area` fälten `retiredOn` och `replacedBy`, och `messages` har en uppmaning att välja nytt område.
+
+```json
+"area": {
+  "day": "Torsdag, jämn vecka",
+  "label": "Område 4",
+  "retiredOn": "2028-01-01",
+  "replacedBy": [
+    { "id": "trakt-4-norr", "name": "Karlbo tätort", "label": "Område 4 norr", "day": "Torsdag, jämn vecka",
+      "url": "https://sopor.hardyson.se/api/v1/adress/avesta/trakt-4-norr" }
+  ]
+}
+```
+
+När `replacedBy` inte är `null`: låt användaren välja ett av områdena och spara dess `url` i stället för det gamla områdets. Välj aldrig åt användaren, eftersom Sopor inte vet var användaren bor. Ett nytt område har bara hämtningar från `retiredOn`, utom när det ersätter ett enda område. Då har det också det gamla områdets hämtningar före bytet. `/omraden` och `/sok` listar inte ett nedlagt område från `retiredOn`.
+
 ### Fel
 
 Alla fel har samma form:
@@ -241,7 +262,9 @@ Alla fel har samma form:
 | `fractions` | objekt | Id → `name`, `short`, `color`, `icon` för de fraktioner som förekommer i svaret. |
 | `schedule` | objekt eller `null` | Hur långt schemat gäller: `{ "until": "YYYY-MM-DD", "reason": "…" eller null }`. `null` när schemat inte har något känt slut, till exempel när källan räknar fram datumen. |
 | `messages` | lista | Källans meddelanden som gäller i dag, se [Meddelanden från källan](#meddelanden-från-källan). `[]` när inget gäller. |
-| `area` | objekt eller `null` | Det valda områdets `day`, `label`, `places`, `otherDays` och `searchTerms`, i samma form som i `/omraden`. `null` för adresser utan områdesval. |
+| `area` | objekt eller `null` | Det valda områdets `day`, `label`, `places`, `otherDays`, `searchTerms`, `retiredOn` och `replacedBy`, i samma form som i `/omraden`. `null` för adresser utan områdesval. |
+| `area.retiredOn` | `"YYYY-MM-DD"` eller `null` | Dagen området läggs ner, se [När ett område ändras](#när-ett-område-ändras). `null` när det inte läggs ner. |
+| `area.replacedBy` | lista eller `null` | Områdena som ersätter det, med `id`, `name`, `label`, `day` och `url`. `null` när området inte läggs ner. |
 | `links.ics` | URL | Kalenderprenumeration (iCalendar). |
 | `links.web` | URL | Adressens sida på sajten. |
 | `updatedAt` | `"YYYY-MM-DD"` | Datum då schemat senast hämtades eller uppdaterades hos källan. |

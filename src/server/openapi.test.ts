@@ -53,13 +53,22 @@ const files: Record<string, unknown> = {
   '/data/avesta/addresses.json': {
     sourceId: 'avesta',
     updatedAt: '2026-01-01',
-    addresses: [['trakt-7', 'Avesta tätort', '', ['tom'], { detail: 'Tisdag, jämn vecka · Trakt 7', searchTerms: ['Trakt 7'] }]],
+    addresses: [
+      ['trakt-7', 'Avesta tätort', '', ['tom'], { detail: 'Tisdag, jämn vecka · Trakt 7', searchTerms: ['Trakt 7'] }],
+      ['trakt-8', 'Baggbo', '', ['tom'], { detail: 'Onsdag, jämn vecka · Trakt 8', searchTerms: ['Trakt 8'], retiredOn: '2026-12-01' }],
+    ],
   },
   '/data/avesta/omraden.json': {
     explanation: 'Förklaring.',
     help: 'Hjälp.',
     areas: [
       { id: 'trakt-7', name: 'Avesta tätort', day: 'Tisdag, jämn vecka', label: 'Trakt 7', places: [], otherDays: [], searchTerms: [], dates: ['2026-10-13', '2026-10-27', '2026-11-10'] },
+      // Läggs ner 2026-12-01 och ersätts av trakt-7
+      {
+        id: 'trakt-8', name: 'Baggbo', day: 'Onsdag, jämn vecka', places: [], otherDays: [], searchTerms: [], dates: ['2026-10-14'],
+        messages: [{ id: 'omrade-x-trakt-8', title: 'Välj nytt område', text: 'Från 1 december 2026 ersätts Baggbo av område 7. Välj område igen.', validFrom: '2026-10-01', validTo: '2027-12-01' }],
+        retired: { publishedOn: '2026-10-01', on: '2026-12-01', replacedBy: ['trakt-7'] },
+      },
     ],
   },
   '/data/avesta/schedules/tom.json': {
@@ -195,6 +204,17 @@ describe('kontrakt: riktiga svar följer schemana', () => {
     expect(address.area).toMatchObject({ day: 'Tisdag, jämn vecka', label: 'Trakt 7' })
     expect(address.messages).toHaveLength(1)
     validate('AddressResponse', address)
+  })
+
+  it('ett område som läggs ner, före och efter bytet', async () => {
+    const before = await (await call(handleV1Address, '/api/v1/adress?source=avesta&id=trakt-8')).json()
+    expect(before.area.replacedBy).toHaveLength(1)
+    expect(before.messages.map((m: { id: string }) => m.id)).toContain('omrade-x-trakt-8')
+    validate('AddressResponse', before)
+    const late = { ...opts, now: new Date('2026-12-05T10:00:00Z') }
+    const after = await (await v1(handleV1Address)(new Request('https://preview.test/api/v1/adress?source=avesta&id=trakt-8'), late)).json()
+    expect(after.area.retiredOn).toBe('2026-12-01')
+    validate('AddressResponse', after)
   })
 
   it('områden, med och utan tömning', async () => {

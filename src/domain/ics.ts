@@ -53,8 +53,10 @@ export function buildIcs(input: {
   /** Källans meddelanden. Står i tömningar vars datum ligger inom meddelandets period. */
   messages?: SourceMessage[]
   reminder?: ReminderId
+  /** Området läggs ner: en händelse på bytesdagen ber prenumeranten välja nytt område. */
+  chooseAgain?: { date: string; text: string; url: string }
 }): string {
-  const { address, kommunName, schedule, notice, messages, host = 'sopor.hardyson.se', reminder = DEFAULT_REMINDER } = input
+  const { address, kommunName, schedule, notice, messages, chooseAgain, host = 'sopor.hardyson.se', reminder = DEFAULT_REMINDER } = input
 
   const lines = [
     'BEGIN:VCALENDAR',
@@ -93,6 +95,21 @@ export function buildIcs(input: {
         `TRIGGER:${trigger}`,
         'END:VALARM',
       ]),
+      'END:VEVENT',
+    )
+  }
+
+  if (chooseAgain) {
+    // Ingen påminnelse: händelsen är ett besked, inte en tömning. UID:t kan inte krocka, eftersom schemat slutar dagen före.
+    lines.push(
+      'BEGIN:VEVENT',
+      `UID:${address.id}-${chooseAgain.date}@${host}`,
+      `DTSTAMP:${compact(schedule.updatedAt)}T000000Z`,
+      `DTSTART;VALUE=DATE:${compact(chooseAgain.date)}`,
+      `DTEND;VALUE=DATE:${compact(addDays(chooseAgain.date, 1))}`,
+      'SUMMARY:Sopor: välj område igen',
+      `DESCRIPTION:${escapeText(`${chooseAgain.text}\n${chooseAgain.url}`)}`,
+      'TRANSP:TRANSPARENT',
       'END:VEVENT',
     )
   }

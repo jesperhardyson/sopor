@@ -4,6 +4,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { parseAreaChangesFile, type AreaChangesFile } from '../src/data/area-changes'
 import { buildKommunPages } from '../src/data/kommun-pages'
 import { buildMunicipality, DataError, parseAddressesCsv, parseAreasFile, parseSchedulesFile } from '../src/data/static-format'
 import { buildStreetIndex, type OsmKommun } from '../src/data/street-index'
@@ -31,6 +32,13 @@ export function readYears(municipalityDir: string) {
       const addresses = parseAddressesCsv(fs.readFileSync(path.join(dir, 'addresses.csv'), 'utf8'), rel('addresses.csv'))
       return { year: Number(name), schedules, addresses }
     })
+}
+
+/** data/<källa>/omradesandringar.json, för alla år. Saknas filen har källan inga ändrade områden. */
+export function readAreaChanges(municipalityDir: string): AreaChangesFile | undefined {
+  const file = path.join(municipalityDir, 'omradesandringar.json')
+  if (!fs.existsSync(file)) return undefined
+  return parseAreaChangesFile(JSON.parse(fs.readFileSync(file, 'utf8')), path.relative(root, file))
 }
 
 function writeFile(file: string, content: string) {
@@ -79,7 +87,7 @@ function main() {
     const dataOut = path.join(root, 'public', 'data', municipality.id)
     const icsOut = path.join(root, 'public', 'ics', municipality.id)
 
-    const { index, areas, scheduleFiles, ics } = buildMunicipality(readYears(dataDir), municipality)
+    const { index, areas, scheduleFiles, ics } = buildMunicipality(readYears(dataDir), municipality, readAreaChanges(dataDir))
 
     fs.rmSync(dataOut, { recursive: true, force: true })
     fs.rmSync(icsOut, { recursive: true, force: true })
