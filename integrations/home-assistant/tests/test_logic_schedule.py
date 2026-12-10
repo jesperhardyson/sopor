@@ -11,6 +11,7 @@ from custom_components.sopor.logic import (
     join_short,
     next_event,
     schedule_changes,
+    successors,
     summary,
     upcoming,
     without_fractions,
@@ -173,3 +174,18 @@ def test_fixturen_tolkas():
     assert len(fraction_ids(data)) >= 3
     assert any(e["estimated"] for e in data["events"])
     assert summary(data, data["today"], "sv") == data["summary"]
+
+
+def test_successors_tom_utan_area_och_utan_nya_falt():
+    s = schedule([])
+    assert successors(s) == []
+    assert successors({**s, "area": None}) == []
+    assert successors({**s, "area": {"day": "Måndag", "label": "Område 4"}}) == []
+    assert successors({**s, "area": {"day": "Måndag", "retiredOn": None, "replacedBy": None}}) == []
+
+
+def test_successors_ger_de_nya_omradena():
+    norr = {"id": "trakt-11", "name": "Norr", "label": "Område 4 norr", "day": "Måndag", "url": "https://x/norr"}
+    soder = {"id": "trakt-12", "name": "Söder", "label": None, "day": "Tisdag", "url": "https://x/soder"}
+    area = {"day": "Måndag", "retiredOn": "2028-01-01", "replacedBy": [norr, soder]}
+    assert successors({**schedule([]), "area": area}) == [norr, soder]

@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 from .const import MAX_LIST
 
 if TYPE_CHECKING:
-    from .api import Event, Message, Schedule, Search, SearchHit, Sources
+    from .api import Event, Message, Schedule, Search, SearchHit, Sources, Successor
 
 Lang = Literal["sv", "en"]
 
@@ -321,6 +321,12 @@ def event_description(event: Event, lang: Lang = "sv") -> str:
 def active_messages(schedule: Schedule, today: str) -> list[Message]:
     """Källans meddelanden som gäller i dag. Svaret kan vara upp till sex timmar gammalt, så datumen kontrolleras här."""
     return [m for m in schedule.get("messages", []) if m["validFrom"] <= today <= m["validTo"]]
+
+
+def successors(schedule: Schedule) -> list[Successor]:
+    """Områdena som ersätter det valda, när det läggs ner. Tom lista för adresser och svar från ett äldre API."""
+    area = schedule.get("area") or {}
+    return list(area.get("replacedBy") or [])
 
 
 def message_text(message: Message, lang: Lang = "sv") -> str:
