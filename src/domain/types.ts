@@ -1,3 +1,5 @@
+import type { SourceMessage } from './messages.js'
+
 export type FractionId = 'rest' | 'mat' | 'papper' | 'plast' | 'glas' | 'metall' | 'tidningar' | 'karl'
 
 export interface Address {
@@ -25,6 +27,16 @@ export interface Area {
   searchTerms: string[]
   /** Områdets hämtdatum, sorterade (YYYY-MM-DD) */
   dates: string[]
+  /** Meddelanden om ändringar som gäller just det här området, gjorda av källans ändringsfil */
+  messages?: SourceMessage[]
+  /** Området läggs ner. Från `publishedOn` ska användaren välja bland `replacedBy`, och från `on` har området inga hämtningar. */
+  retired?: AreaRetired
+}
+
+export interface AreaRetired {
+  publishedOn: string
+  on: string
+  replacedBy: string[]
 }
 
 export interface Bin {

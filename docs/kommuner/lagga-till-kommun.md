@@ -166,6 +166,30 @@ För källor med `selection: 'area'` i `src/sources/index.ts`. Filen ersätter `
 - `searchTerms` är extra söktermer som inte syns, och `otherDays` är andra dagar som området hämtas på. Båda är listor och får vara tomma.
 - Varje område blir en rad i sökindexet. Adresser finns inte, och ingen gissar vilken adress som hör till vilket område.
 
+### `data/<id>/omradesandringar.json`
+
+Valfri, för källor med område. Filen listar källans omläggningar av områdena för alla år och ligger därför utanför årsmapparna. Formatet är `AreaChangesFile` i `src/data/area-changes.ts`, och spec är `docs/specs/2026-12-09-andrade-omraden.md`.
+
+```json
+{
+  "changes": [
+    {
+      "id": "2027",
+      "date": "2027-01-01",
+      "publishedOn": "2026-12-09",
+      "moved": [{ "place": "Jularbo", "from": "trakt-8", "to": "trakt-3" }],
+      "retired": [{ "id": "trakt-4", "replacedBy": ["trakt-4-norr", "trakt-4-soder"] }]
+    }
+  ]
+}
+```
+
+- `id` är ändringens id, gemener, siffror och bindestreck. Det är unikt inom källan och **återanvänds aldrig**, eftersom det ingår i meddelandenas id (`omrade-<ändringens id>-<område-id>`).
+- `date` är dagen ändringen börjar gälla. `publishedOn` är dagen besökarna börjar se den, normalt dagen ändringen läggs in.
+- `moved` är orter som flyttar mellan två områden som båda finns kvar. `place` skrivs som källan skriver den.
+- `retired` är områden som läggs ner, med efterföljarna i `replacedBy`. En efterföljare med bara en föregångare ärver dess hämtningar före `date`.
+- Bygget stoppar om ett område saknas, om `to` eller en efterföljare saknas i det år `date` hör till, eller om ett nedlagt område finns kvar ett senare år.
+
 ## Områdesval utan adresser
 
 För en kommun där schemat är publikt per område men kopplingen adress → område saknas, och inte väntas komma. Besökaren väljer område i en lista, med hjälp av ort- och gatulistorna.
@@ -176,7 +200,7 @@ För en kommun där schemat är publikt per område men kopplingen adress → om
 - [ ] Finns samma namn i flera områden, lägg namnet utan förbehåll i `searchTerms` på varje område, så att "Forsbo" också visar "Forsbo – del av". Exakta träffar döljer annars de andra. Lägg undantag i `otherDays`, inte i `places`, eftersom `places` är sökord.
 - [ ] Har källan inga nummer på områdena, utelämna `label` (som i Säter). Hitta inte på nummer.
 - [ ] Områdets id följer området, inte numret. Byter källan numrering behåller området sitt id och får ett nytt `label`.
-- [ ] **Delas eller slås ett område ihop ska det nya området få ett nytt id.** Det gamla id:t ligger kvar och ska visa ett meddelande om att välja område igen. Ett id får aldrig tas bort eller återanvändas för något annat, eftersom kalenderprenumerationer hänger på det. Meddelandet är inte byggt än och måste byggas före den första ändringen av det slaget.
+- [ ] **Delas eller slås ett område ihop ska det nya området få ett nytt id.** Lägg det gamla området under `retired` i [ändringsfilen](#dataidomradesandringarjson) med efterföljarna i `replacedBy`, och låt det ligga kvar i tidigare års `omraden.json`. Ett id får aldrig tas bort eller återanvändas för något annat, eftersom kalenderprenumerationer hänger på det. Bygget klipper det gamla områdets schema dagen före bytet, lägger en händelse "Sopor: välj område igen" i kalendern och ber webben och apparna om ett nytt val.
 
 ## Uppdatera årets schema
 
@@ -186,7 +210,8 @@ Gäller statiska källor. EDP-källorna hämtas live och behöver inget.
 - [ ] Sätt `validFrom` till det datum då det nya schemat börjar gälla. Från det datumet ersätter den nya filen den gamla, även för adresser som byter trakt.
 - [ ] Behåll samma adress-id och område-id som förra året. Nya adresser får nya id.
 - [ ] För källor med område: kontrollera att områdenas innehåll, veckodagar och nummer är oförändrade innan datumen läggs in. Följer ett område inte med ska det få ett nytt id enligt [reglerna för områdesval](#områdesval-utan-adresser).
-- [ ] Flyttar källan orter mellan områdena men behåller områdenas nummer och veckodagar, får områdena behålla sina id. Rutten är densamma, men hushållen på den är det inte, så lägg ett meddelande i källans `messages` som ber besökarna kontrollera sitt område (Avesta 2027, `nya-trakter-2027`).
+- [ ] Flyttar källan orter mellan områdena men behåller områdenas nummer och veckodagar, får områdena behålla sina id. Skriv in varje ort som flyttar under `moved` i [ändringsfilen](#dataidomradesandringarjson), för hand ur källans schema. Jämför inte bara `places` mellan åren, eftersom källan byter stavning och delar orter. Bygget lägger ett meddelande på varje berört område, och apparna skickar en notis bara till dem som har det området. Lägg bara ett meddelande i källans `messages` när det gäller hela källan (Avesta 2027, `nya-trakter-2027`).
+- [ ] Ändrar källan områdena mitt i året läggs inget nytt år in. Lägg ändringen i ändringsfilen med `date` = dagen den gäller, och lägg de nya områdena i årets `omraden.json` och `schedules.json` med hämtningar från `date`. Bygget klipper det nedlagda områdets schema vid `date`.
 - [ ] Låt förra årets mapp ligga kvar, eftersom kalendrar visar historiken.
 - [ ] Gå igenom källans `messages`. Ta bort ett meddelande som det nya schemat gör inaktuellt, till exempel "Hämtrutterna läggs om", eller sätt dess `validTo` till dagen före det nya schemats `validFrom`.
 - [ ] Kör `npm run lint && npm test && npm run build` och kontrollera några adresser i `npm run dev`.
@@ -197,7 +222,7 @@ Prenumererade kalendrar hämtar den nya filen själva.
 
 När källan meddelar något som gör schemat osäkert en tid, till exempel att hämtrutterna läggs om, läggs ett meddelande i källans `messages` i `src/sources/index.ts`. Det visas på sajten, står i API:t (`messages`) och i kalenderfilens tömningar inom perioden. Spec: `docs/specs/2026-11-17-kallmeddelanden.md`.
 
-- `id` är gemener, siffror och bindestreck, till exempel `nya-rutter-2026`. Det är unikt inom källan och **återanvänds aldrig**, eftersom appar minns vilka id:n de redan har visat.
+- `id` är gemener, siffror och bindestreck, till exempel `nya-rutter-2026`. Det är unikt inom källan och **återanvänds aldrig**, eftersom appar minns vilka id:n de redan har visat. Börja aldrig ett id med `omrade-`, som är reserverat för meddelandena som bygget gör av ändringsfilen.
 - `validFrom` och `validTo` är första och sista dagen, båda inklusive. Perioden får vara högst 183 dagar. Behövs mer, förläng med ett nytt `validTo`. Ta bort meddelandet när det inte längre behövs, eller låt det gå ut.
 - `title` högst 60 tecken och `text` högst 400 tecken, vanlig text utan HTML eller Markdown. Skriv med egna ord, inte som citat ur ett mejl.
 - `url` är valfri och ska ligga på källans egen webbplats.
