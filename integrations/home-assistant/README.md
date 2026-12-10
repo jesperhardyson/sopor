@@ -47,6 +47,10 @@ Ibland har källan ett tillfälligt besked, till exempel att hämtrutterna lägg
 
 Väljer du *Ignorera* på ärendet kommer samma meddelande inte tillbaka. Ärendet försvinner av sig självt efter sista dagen, och när du tar bort den sista adressen hos källan.
 
+### När ditt område läggs ner
+
+I kommuner där du väljer område kan ett område läggas ner, delas eller slås ihop med ett annat. Då får du ärendet *Området läggs ner* under Reparationer. Välj *Åtgärda* och sedan vilket av de nya områdena du hör till. Integrationen byter till det nya området och behåller dina dolda avfallstyper. Integrationen väljer aldrig åt dig, eftersom Sopor inte vet var du bor. Har du lagt till det gamla området i en kalender behöver du byta där också.
+
 Vill du ha en notis kan du trigga på attributet. Exemplet skickar bara meddelanden vars `id` inte fanns i förra tillståndet, och inget alls direkt efter en omstart:
 
 ```yaml

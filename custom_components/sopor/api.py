@@ -65,6 +65,24 @@ class Message(TypedDict):
     validTo: str
 
 
+class Successor(TypedDict):
+    """Ett område som ersätter ett nedlagt. `url` är dess /adress."""
+
+    id: str
+    name: str
+    label: str | None
+    day: str | None
+    url: str
+
+
+class Area(TypedDict):
+    """Det valda området. Bara fälten integrationen använder är med."""
+
+    # Saknas i svar från API:t före ändrade områden
+    retiredOn: NotRequired[str | None]
+    replacedBy: NotRequired[list[Successor] | None]
+
+
 class Schedule(TypedDict):
     apiVersion: str
     today: str
@@ -74,6 +92,8 @@ class Schedule(TypedDict):
     links: Links
     # Saknas i svar sparade innan API:t fick fältet
     messages: NotRequired[list[Message]]
+    # None för adresser utan områdesval
+    area: NotRequired[Area | None]
 
 
 class SourceKommun(TypedDict):

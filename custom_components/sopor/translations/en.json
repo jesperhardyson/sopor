@@ -90,6 +90,24 @@
     "source_message": {
       "title": "{title}",
       "description": "{text}"
+    },
+    "area_retired": {
+      "title": "The area for {title} is being retired",
+      "fix_flow": {
+        "step": {
+          "omrade": {
+            "title": "Choose a new area",
+            "description": "The area for {title} is being retired by the source. Choose which of the new areas you belong to. Sopor can't know this for you, so compare with the source's area page. Remove the old area from your calendar if you added it there.",
+            "data": {
+              "omrade": "New area"
+            }
+          }
+        },
+        "abort": {
+          "already_configured": "The new area has already been added. Remove this address instead.",
+          "not_loaded": "The integration isn't running. Try again in a moment."
+        }
+      }
     }
   },
   "entity": {

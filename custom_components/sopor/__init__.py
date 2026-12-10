@@ -34,5 +34,6 @@ async def async_remove_entry(hass: HomeAssistant, entry: SoporConfigEntry) -> No
     """Raderar postens sparade svar och reparationsärende."""
     await store_for(hass, entry.entry_id).async_remove()
     ir.async_delete_issue(hass, DOMAIN, f"address_gone_{entry.entry_id}")
+    ir.async_delete_issue(hass, DOMAIN, f"area_retired_{entry.entry_id}")
     # Källans meddelanden delas av adresserna hos samma källa. Ärendena går bara när den sista tas bort.
     delete_orphan_message_issues(hass, entry.entry_id)

@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 from .const import MAX_LIST
 
 if TYPE_CHECKING:
-    from .api import Event, Message, Schedule, Search, SearchHit, Sources
+    from .api import Event, Message, Schedule, Search, SearchHit, Sources, Successor
 
 Lang = Literal["sv", "en"]
 
@@ -321,6 +321,26 @@ def event_description(event: Event, lang: Lang = "sv") -> str:
 def active_messages(schedule: Schedule, today: str) -> list[Message]:
     """Källans meddelanden som gäller i dag. Svaret kan vara upp till sex timmar gammalt, så datumen kontrolleras här."""
     return [m for m in schedule.get("messages", []) if m["validFrom"] <= today <= m["validTo"]]
+
+
+AREA_MESSAGE_PREFIX = "omrade-"
+
+
+def issue_messages(schedule: Schedule, today: str) -> list[Message]:
+    """Meddelandena som blir ärenden. Ett nedlagt områdes eget meddelande ersätts av ärendet som väljer nytt område."""
+    retired = bool(successors(schedule))
+    return [m for m in active_messages(schedule, today) if not (retired and m["id"].startswith(AREA_MESSAGE_PREFIX))]
+
+
+def successor_label(successor: Successor) -> str:
+    """ "Område 4 norr – Måndag, jämn vecka" med namnet först, så att ett område utan nummer också går att känna igen."""
+    return " – ".join(part for part in (successor["name"], successor["label"], successor["day"]) if part)
+
+
+def successors(schedule: Schedule) -> list[Successor]:
+    """Områdena som ersätter det valda, när det läggs ner. Tom lista för adresser och svar från ett äldre API."""
+    area = schedule.get("area") or {}
+    return list(area.get("replacedBy") or [])
 
 
 def message_text(message: Message, lang: Lang = "sv") -> str:
