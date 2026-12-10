@@ -12,6 +12,7 @@ import { providerFor } from '@/providers/registry'
 import { useAreas } from '../hooks/useAreas'
 import { useSchedule } from '../hooks/useSchedule'
 import { AreaInfo } from '../result/AreaInfo'
+import { AreaReplaced } from '../result/AreaReplaced'
 import { MonthCalendar } from '../result/MonthCalendar'
 import { NextPickup } from '../result/NextPickup'
 import { SmartHomeBox } from '../integrations/SmartHomeBox'
@@ -99,6 +100,10 @@ export function ResultPage({ today = todayInStockholm() }: { today?: string }) {
   const dismissChanged = () => navigate(location.pathname, { replace: true, state: null })
   const [savedName, setSavedName] = useState(() => findSaved(sourceId, addressId)?.name)
   usePageTitle(address ? `${streetAndLocality(address)} – Sopor` : undefined)
+  const area = areas.status === 'ready' ? areas.index.areas.find((a) => a.id === addressId) : undefined
+  // Från publiceringen ersätter rutan om de nya områdena områdets meddelande, och från bytesdagen schemat.
+  const replacing = area?.retired && today >= area.retired.publishedOn ? area : undefined
+  const gone = replacing !== undefined && today >= replacing.retired!.on
 
   // Sparade adresser behåller senast hämtade schemat, som visas om källan inte svarar nästa gång.
   const fresh = state.status === 'ok' ? state.schedule : undefined
@@ -167,8 +172,17 @@ export function ResultPage({ today = todayInStockholm() }: { today?: string }) {
     </div>
   )
 
-  // Meddelandet följer med sajten, så det visas även när schemat inte gått att hämta.
-  const messages = <SourceMessages messages={activeMessages(source.messages, today)} sourceName={source.name} />
+  // Källans meddelanden och sedan områdets egna. De följer med sajten, så de visas även när schemat inte gått att hämta.
+  const active = activeMessages([...(source.messages ?? []), ...((!replacing && area?.messages) || [])], today)
+  const replaced = replacing && areas.status === 'ready' && (
+    <AreaReplaced area={replacing} areas={areas.index.areas} message={activeMessages(replacing.messages, today)[0]} sourceId={sourceId} today={today} />
+  )
+  const messages = (
+    <>
+      <SourceMessages messages={active} sourceName={source.name} />
+      {replaced}
+    </>
+  )
 
   if (state.status === 'loading') {
     return (
@@ -191,7 +205,6 @@ export function ResultPage({ today = todayInStockholm() }: { today?: string }) {
   }
 
   const { schedule } = state
-  const area = areas.status === 'ready' ? areas.index.areas.find((a) => a.id === addressId) : undefined
   const next = nextPickup(schedule, today)
   const coming = upcoming(schedule, today)
   const end = scheduleEnd(schedule, today)
@@ -200,17 +213,18 @@ export function ResultPage({ today = todayInStockholm() }: { today?: string }) {
     <div className={page}>
       {header}
       {areaChanged && <AreaChangedNotice onDismiss={dismissChanged} />}
+      {replaced}
       {state.status === 'stale' && (
         <StaleNotice sourceName={source.name} fetchedAt={formatLong(state.fetchedAt)} onRetry={retry} />
       )}
-      {end?.kind === 'until' && end.soon && <ScheduleEndingNotice sourceName={source.name} />}
+      {!replacing && end?.kind === 'until' && end.soon && <ScheduleEndingNotice sourceName={source.name} />}
       {/* Källan ligger sist på mobil men under vänsterspalten på desktop, där högerspalten spänner över båda raderna. */}
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-10">
         <div className="flex min-w-0 flex-col gap-5">
-          {next ? <NextPickup event={next} today={today} note={schedule.note} /> : <EmptyState note={scheduleEndNote(end, source.publishing) ?? source.emptyScheduleNote} />}
+          {next ? <NextPickup event={next} today={today} note={schedule.note} /> : !gone && <EmptyState note={scheduleEndNote(end, source.publishing) ?? source.emptyScheduleNote} />}
           {/* Schemat först. Meddelandet står under det datum det gäller, kort tills man fäller ut det. */}
-          <SourceMessages messages={activeMessages(source.messages, today)} sourceName={source.name} collapsible />
-          {hasCalendarFile(source, schedule.events.length) && (
+          <SourceMessages messages={active} sourceName={source.name} collapsible />
+          {!gone && hasCalendarFile(source, schedule.events.length) && (
             <button
               type="button"
               disabled={!address}
@@ -222,7 +236,7 @@ export function ResultPage({ today = todayInStockholm() }: { today?: string }) {
             </button>
           )}
           {coming.length > 0 && <UpcomingList events={coming} today={today} />}
-          {end?.kind === 'until' && <ScheduleValidity until={end.until} reason={source.publishing} />}
+          {!replacing && end?.kind === 'until' && <ScheduleValidity until={end.until} reason={source.publishing} />}
           {area && areas.status === 'ready' && <AreaInfo area={area} explanation={areas.index.explanation} />}
         </div>
         <div className="flex flex-col gap-5 lg:row-span-2">

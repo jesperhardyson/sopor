@@ -207,3 +207,45 @@ describe('AreaPage', () => {
     expect(await screen.findByRole('heading', { name: 'När tömdes ditt kärl senast?' })).toBeInTheDocument()
   })
 })
+
+describe('AreaPage när områden ändras', () => {
+  const movedMessage = {
+    id: 'omrade-2028-trakt-1', title: 'Orter har flyttat', text: 'Från 1 januari 2028 hör Baggbo till område 7.',
+    validFrom: '2027-12-01', validTo: '2028-03-31',
+  }
+  const changed: AreasIndexFile = {
+    ...index,
+    areas: [
+      { ...index.areas[0], movedOn: '2028-01-01', messages: [movedMessage] },
+      { ...index.areas[1], retired: { publishedOn: '2027-12-01', on: '2028-01-01', replacedBy: ['trakt-9', 'trakt-10'] } },
+      { ...index.areas[1], id: 'trakt-9', name: 'Avesta norr', label: 'Område 4 norr', dates: [] },
+      { ...index.areas[1], id: 'trakt-10', name: 'Avesta söder', label: 'Område 4 söder', dates: [] },
+    ],
+  }
+  beforeEach(() => {
+    fake = makeProvider({ listAreas: async () => changed })
+  })
+
+  it('säger att orter har flyttat medan meddelandet gäller', async () => {
+    show('/avesta/omraden', '2027-12-10')
+    expect(await screen.findByText('Orter har flyttat in eller ut från 1 januari')).toBeInTheDocument()
+  })
+
+  it('säger inget om flyttade orter innan meddelandet gäller', async () => {
+    show('/avesta/omraden', '2027-11-30')
+    await screen.findByText('Askön, Nyhyttan m.fl.')
+    expect(screen.queryByText(/Orter har flyttat/)).not.toBeInTheDocument()
+  })
+
+  it('säger att området läggs ner och vilka som ersätter det', async () => {
+    show('/avesta/omraden', '2027-12-10')
+    expect(await screen.findByText('Läggs ner 1 januari, se område 4 norr och område 4 söder')).toBeInTheDocument()
+  })
+
+  it('tar bort det nedlagda området ur listan från bytesdagen', async () => {
+    show('/avesta/omraden', '2028-01-01')
+    await screen.findByText('Askön, Nyhyttan m.fl.')
+    expect(screen.queryByText('Avesta tätort, Östanfors m.fl.')).not.toBeInTheDocument()
+    expect(screen.getByText('Avesta norr')).toBeInTheDocument()
+  })
+})

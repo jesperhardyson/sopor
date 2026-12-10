@@ -2,14 +2,16 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { AreasIndexFile } from '@/data/static-format'
 import type { Schedule } from '@/domain/types'
 import { loadSaved, upsertSaved } from '@/lib/storage'
 import { SavedList } from './SavedList'
 
 let schedule: Schedule | null = null
+let areas: AreasIndexFile | undefined
 
 vi.mock('@/providers/registry', () => ({
-  providerFor: () => ({ getSchedule: async () => schedule }),
+  providerFor: () => ({ getSchedule: async () => schedule, listAreas: areas && (async () => areas) }),
 }))
 
 const saved = (addressId: string, name: string) => ({
@@ -83,5 +85,42 @@ describe('SavedList', () => {
     setup('2026-12-26')
     expect(await screen.findAllByText('Tor 7 jan')).toHaveLength(2)
     expect(screen.queryByText(/Schemat slutar/)).toBeNull()
+  })
+})
+
+describe('SavedList med områden som ändras', () => {
+  const base = { name: 'Avesta tätort', day: 'Tisdag', places: [], otherDays: [], searchTerms: [], dates: [] }
+  beforeEach(() => {
+    schedule = null
+    localStorage.clear()
+    upsertSaved({ ...saved('trakt-7', 'Hemma'), street: 'Avesta tätort', locality: '' })
+    upsertSaved({ ...saved('trakt-3', 'Stugan'), street: 'Fors', locality: '' })
+    areas = {
+      explanation: '', help: '',
+      areas: [
+        {
+          ...base, id: 'trakt-7', retired: { publishedOn: '2027-12-01', on: '2028-01-01', replacedBy: ['trakt-9'] },
+          messages: [{ id: 'omrade-2028-trakt-7', title: 'Välj nytt område', text: 'Område 7 ersätts.', validFrom: '2027-12-01', validTo: '2028-12-31' }],
+        },
+        {
+          ...base, id: 'trakt-3', movedOn: '2028-01-01',
+          messages: [{ id: 'omrade-2028-trakt-3', title: 'Orter har flyttat', text: 'Jularbo hör hit.', validFrom: '2027-12-01', validTo: '2028-03-31' }],
+        },
+      ],
+    }
+  })
+
+  it('ber om ett nytt område på kortet från publiceringen, och länkar till området', async () => {
+    setup('2027-12-10')
+    const card = (await screen.findByText('Välj nytt område')).closest('a')
+    expect(card).toHaveAttribute('href', '/avesta/trakt-7')
+    expect(screen.getByText('Orter har flyttat').closest('a')).toHaveAttribute('href', '/avesta/trakt-3')
+  })
+
+  it('säger inget före publiceringen', async () => {
+    setup('2027-11-30')
+    await screen.findByText('Hemma')
+    await new Promise((r) => setTimeout(r, 0))
+    expect(screen.queryByText('Välj nytt område')).toBeNull()
   })
 })

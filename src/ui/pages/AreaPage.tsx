@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, CalendarSearch, ChevronRight, MapPin, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
+import { areaNote } from '@/domain/area-changes'
 import { kommunInText } from '@/domain/kommun'
 import { searchAddresses } from '@/domain/search'
 import { todayInStockholm } from '@/domain/dates'
@@ -62,7 +63,16 @@ export function AreaPage({ today = todayInStockholm() }: { today?: string }) {
   const [known, setKnown] = useState<{ query: string; street: string }>()
   usePageTitle('Välj område – Sopor')
 
-  const index = state.status === 'ready' ? state.index : undefined
+  const loaded = state.status === 'ready' ? state.index : undefined
+  // Ett nedlagt område går inte att välja från bytesdagen. Före den står det kvar med en rad om vad som ersätter det.
+  const index = useMemo(
+    () => loaded && { ...loaded, areas: loaded.areas.filter((a) => !a.retired || today < a.retired.on) },
+    [loaded, today],
+  )
+  const notes = useMemo(() => {
+    const all = loaded?.areas ?? []
+    return new Map(all.map((a) => [a.id, areaNote(a, all, today)]))
+  }, [loaded, today])
   const hits = useMemo(() => {
     if (!index || !source) return []
     if (query.trim().length < 2) return index.areas
@@ -167,6 +177,7 @@ export function AreaPage({ today = todayInStockholm() }: { today?: string }) {
                       {a.label && <span className="shrink-0 rounded-full bg-brand-soft px-2.5 py-0.5 text-[13px] font-extrabold text-brand-text">{a.label}</span>}
                     </span>
                     <span className="text-[15px] font-bold text-brand-text">{a.day}</span>
+                    {notes.get(a.id) && <span className="text-[15px] font-bold text-brand-text">{notes.get(a.id)}</span>}
                     {a.places.length > 0 && <span className="text-sm text-text-2">{a.places.join(', ')}</span>}
                   </span>
                   <ChevronRight className="size-5 shrink-0 text-text-2" aria-hidden />

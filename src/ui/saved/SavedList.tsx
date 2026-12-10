@@ -8,6 +8,7 @@ import { streetAndLocality } from '@/domain/address'
 import { getSource } from '@/sources'
 import { clearSaved, loadSaved, removeSaved, renameSaved, type SavedAddress } from '@/lib/storage'
 import { FractionIcon } from '../components/FractionIcon'
+import { useAreas } from '../hooks/useAreas'
 import { useSchedule } from '../hooks/useSchedule'
 import { ForgetAll } from './ForgetAll'
 import { NameIcon } from './NameIcon'
@@ -19,7 +20,11 @@ function SavedCard({ saved, today, withMessages }: { saved: SavedAddress; today:
   const next = 'schedule' in state ? nextPickup(state.schedule, today) : null
   const until = 'schedule' in state ? state.schedule.validTo : undefined
   const left = until ? daysBetween(today, until) : -1
-  const messages = withMessages ? activeMessages(getSource(saved.sourceId)?.messages, today) : []
+  const source = getSource(saved.sourceId)
+  // Ett område har egna meddelanden när det ändras, t.ex. Välj nytt område. De visas på varje kort.
+  const [areas] = useAreas(source?.selection === 'area' ? source : undefined)
+  const area = areas.status === 'ready' ? areas.index.areas.find((a) => a.id === saved.addressId) : undefined
+  const messages = [...(withMessages ? activeMessages(source?.messages, today) : []), ...activeMessages(area?.messages, today)]
   return (
     <Link
       to={`/${saved.sourceId}/${saved.addressId}`}

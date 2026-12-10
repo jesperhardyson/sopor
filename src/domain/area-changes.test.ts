@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { movedMessage, retiredMessage, type AreaChange } from './area-changes'
+import { areaNote, movedMessage, retiredMessage, type AreaChange } from './area-changes'
+import type { Area } from './types'
 
 const names: Record<string, string> = {
   'trakt-1': 'område 1',
@@ -113,5 +114,25 @@ describe('retiredMessage', () => {
   it('har korta titlar', () => {
     expect(retiredMessage(split, split.retired[0], nameOf).title.length).toBeLessThanOrEqual(60)
     expect(movedMessage(avesta, 'trakt-8', nameOf)!.title.length).toBeLessThanOrEqual(60)
+  })
+})
+
+describe('areaNote', () => {
+  const base: Area = { id: 'a', name: 'Byn', day: 'Måndag', label: 'Område 1', places: [], otherDays: [], searchTerms: [], dates: [] }
+  const msg = { id: 'omrade-x-a', title: 't', text: 't', validFrom: '2027-12-01', validTo: '2028-03-31' }
+  const moved: Area = { ...base, movedOn: '2028-01-01', messages: [msg] }
+  const retired: Area = { ...base, retired: { publishedOn: '2027-12-01', on: '2028-01-01', replacedBy: ['b'] } }
+  const b: Area = { ...base, id: 'b', label: undefined, name: 'Nya byn' }
+
+  it('säger att orter har flyttat medan meddelandet gäller', () => {
+    expect(areaNote(moved, [moved], '2027-12-01')).toBe('Orter har flyttat in eller ut från 1 januari')
+    expect(areaNote(moved, [moved], '2028-03-31')).toBe('Orter har flyttat in eller ut från 1 januari')
+    expect(areaNote(moved, [moved], '2027-11-30')).toBeUndefined()
+    expect(areaNote(moved, [moved], '2028-04-01')).toBeUndefined()
+  })
+
+  it('säger att området läggs ner, med efterföljarens namn när den saknar nummer', () => {
+    expect(areaNote(retired, [retired, b], '2027-12-31')).toBe('Läggs ner 1 januari, se Nya byn')
+    expect(areaNote(retired, [retired, b], '2027-11-30')).toBeUndefined()
   })
 })

@@ -29,6 +29,8 @@ export interface Area {
   dates: string[]
   /** Meddelanden om ändringar som gäller just det här området, gjorda av källans ändringsfil */
   messages?: SourceMessage[]
+  /** Orter flyttar till eller från området den här dagen (YYYY-MM-DD) */
+  movedOn?: string
   /** Området läggs ner. Från `publishedOn` ska användaren välja bland `replacedBy`, och från `on` har området inga hämtningar. */
   retired?: AreaRetired
 }

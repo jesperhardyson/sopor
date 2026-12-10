@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { Link, MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Address, Area, Schedule } from '@/domain/types'
-import { loadStoredSchedule, storeSchedule, upsertSaved } from '@/lib/storage'
+import { loadSaved, loadStoredSchedule, storeSchedule, upsertSaved } from '@/lib/storage'
 import type { WasteProvider } from '@/providers/types'
 import { ResultPage, ResultRoute } from './ResultPage'
 
@@ -571,5 +571,109 @@ describe('ResultPage för ett område', () => {
     renderAt('/uppsala/krylbo-storgatan-12b')
     expect(await screen.findByRole('link', { name: 'Byt adress' })).toHaveAttribute('href', '/')
     expect(listAreas).not.toHaveBeenCalled()
+  })
+
+  describe('när området ändras', () => {
+    const replaced = (id: string, label: string, name: string): Area => ({ ...trakt7, id, label, name, otherDays: [], dates: [] })
+    const retiredMessage = {
+      id: 'omrade-2028-trakt-7', title: 'Välj nytt område', text: 'Från 1 januari 2028 delas område 7 i område 9 och område 10. Välj ditt nya område.',
+      validFrom: '2027-12-01', validTo: '2028-12-31',
+    }
+    const retired = { publishedOn: '2027-12-01', on: '2028-01-01', replacedBy: ['trakt-9', 'trakt-10'] }
+    const changed = {
+      ...index,
+      areas: [
+        { ...trakt7, retired, messages: [retiredMessage] },
+        { ...trakt7, id: 'trakt-6', label: 'Område 6', retired: { ...retired, replacedBy: ['trakt-10'] } },
+        replaced('trakt-9', 'Område 9', 'Avesta norr'),
+        replaced('trakt-10', 'Område 10', 'Avesta söder'),
+      ],
+    }
+    const lastBefore: Schedule = { ...areaSchedule, events: [{ date: '2027-12-28', fractions: ['mat'] }] }
+
+    function renderRoute(path: string, today: string) {
+      render(
+        <MemoryRouter initialEntries={[path]}>
+          <Routes>
+            <Route path=":sourceId/:addressId" element={<ResultRoute today={today} />} />
+          </Routes>
+        </MemoryRouter>,
+      )
+    }
+
+    it('visar områdets meddelande efter källans', async () => {
+      const moved = { ...retiredMessage, id: 'omrade-2027-trakt-7', title: 'Orter har flyttat', validFrom: '2026-12-10', validTo: '2027-03-31' }
+      fake = areaProvider({ listAreas: async () => ({ ...index, areas: [{ ...trakt7, movedOn: '2027-01-01', messages: [moved] }] }) })
+      renderAt('/avesta/trakt-7', '2026-12-20')
+      const source = await screen.findByRole('heading', { name: 'Områdena är ändrade från 2027' })
+      const area = await screen.findByRole('heading', { name: 'Orter har flyttat' })
+      expect(Boolean(source.compareDocumentPosition(area) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true)
+    })
+
+    it('visar områdets meddelande också när schemat inte går att hämta', async () => {
+      const moved = { ...retiredMessage, id: 'omrade-2027-trakt-7', title: 'Orter har flyttat', validFrom: '2026-12-10', validTo: '2027-03-31' }
+      fake = areaProvider({
+        listAreas: async () => ({ ...index, areas: [{ ...trakt7, movedOn: '2027-01-01', messages: [moved] }] }),
+        getSchedule: async () => { throw new Error('nere') },
+      })
+      renderAt('/avesta/trakt-7', '2026-12-20')
+      expect(await screen.findByRole('heading', { name: 'Orter har flyttat' })).toBeInTheDocument()
+    })
+
+    it('ber om ett nytt område och listar efterföljarna före bytet', async () => {
+      fake = areaProvider({ listAreas: async () => changed, getSchedule: async () => lastBefore })
+      renderAt('/avesta/trakt-7', '2027-12-10')
+      expect(await screen.findByRole('heading', { name: 'Välj nytt område' })).toBeInTheDocument()
+      expect(screen.getByText(retiredMessage.text)).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: /Område 9/ })).toHaveAttribute('href', '/avesta/trakt-9')
+      expect(screen.getByRole('link', { name: /Område 10/ })).toHaveAttribute('href', '/avesta/trakt-10')
+      expect(screen.getByRole('region', { name: 'Nästa tömning' })).toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: 'Schemat tar snart slut' })).toBeNull()
+    })
+
+    it('säger när ett område som ersätter flera börjar, före bytet', async () => {
+      fake = areaProvider({ listAreas: async () => changed, getSchedule: async () => lastBefore })
+      renderAt('/avesta/trakt-7', '2027-12-10')
+      expect(
+        await screen.findByText(
+          'Område 10 har hämtningar från 1 januari 2028. Byt på eller efter den dagen, eller behåll kalendern för det gamla området till dess.',
+        ),
+      ).toBeInTheDocument()
+      expect(screen.queryByText(/Område 9 har hämtningar/)).toBeNull()
+    })
+
+    it('visar meddelandet och efterföljarna i stället för ett tomt schema efter bytet', async () => {
+      fake = areaProvider({ listAreas: async () => changed, getSchedule: async () => lastBefore })
+      renderAt('/avesta/trakt-7', '2028-01-02')
+      expect(await screen.findByRole('heading', { name: 'Välj nytt område' })).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: /Område 9/ })).toBeInTheDocument()
+      expect(screen.queryByText('Inga kommande tömningar i schemat än')).toBeNull()
+      expect(screen.queryByRole('heading', { name: 'Schemat tar snart slut' })).toBeNull()
+      expect(screen.queryByText(/har hämtningar från/)).toBeNull()
+    })
+
+    it('byter det sparade området och påminner om kalendern', async () => {
+      upsertSaved({ sourceId: 'avesta', addressId: 'trakt-7', name: 'Hemma', street: trakt7.name, locality: '', savedAt: '' })
+      upsertSaved({ sourceId: 'avesta', addressId: 'trakt-9', name: 'Avesta norr', street: 'Avesta norr', locality: '', savedAt: '' })
+      fake = areaProvider({ listAreas: async () => changed, getSchedule: async () => lastBefore })
+      renderRoute('/avesta/trakt-7', '2027-12-10')
+      await userEvent.click(await screen.findByRole('link', { name: /Område 9/ }))
+      expect(await screen.findByRole('heading', { name: 'Du har bytt område' })).toBeInTheDocument()
+      expect(loadSaved().filter((a) => a.sourceId === 'avesta').map((a) => [a.addressId, a.name])).toEqual([['trakt-9', 'Hemma']])
+    })
+
+    it('fungerar utan lagring', async () => {
+      const get = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('nej') })
+      const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('nej') })
+      try {
+        fake = areaProvider({ listAreas: async () => changed, getSchedule: async () => lastBefore })
+        renderRoute('/avesta/trakt-7', '2027-12-10')
+        await userEvent.click(await screen.findByRole('link', { name: /Område 9/ }))
+        expect(await screen.findByRole('heading', { name: 'Du har bytt område' })).toBeInTheDocument()
+      } finally {
+        get.mockRestore()
+        set.mockRestore()
+      }
+    })
   })
 })

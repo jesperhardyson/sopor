@@ -726,6 +726,26 @@ describe('AddressSearch', () => {
         expect(await screen.findByText('Resultat avesta/trakt-7')).toBeInTheDocument()
       })
 
+      it('säger när området läggs ner och öppnar området', async () => {
+        const index = {
+          explanation: '', help: '',
+          areas: [{
+            id: 'trakt-7', name: 'Avesta tätort', day: 'Tisdag', places: [], otherDays: [], searchTerms: [], dates: [],
+            retired: { publishedOn: '2020-01-01', on: '2099-01-01', replacedBy: [] },
+          }],
+        }
+        vi.stubGlobal('fetch', vi.fn(async (url: string) => (url === '/data/avesta/omraden.json' ? new Response(JSON.stringify(index)) : new Response('', { status: 404 }))))
+        try {
+          await renderResult('Kungsgatan 12', withStreet)
+          const row = await screen.findByRole('option', { name: /Ditt val/ })
+          await waitFor(() => expect(row).toHaveTextContent('Ditt val · Området läggs ner'))
+          await userEvent.click(row)
+          expect(await screen.findByText('Resultat avesta/trakt-7')).toBeInTheDocument()
+        } finally {
+          vi.unstubAllGlobals()
+        }
+      })
+
       it('går att ändra med tangentbordet och tar med gatan', async () => {
         await renderResult('Kungsgatan 12', withStreet)
         await screen.findByRole('option', { name: /Ditt val/ })

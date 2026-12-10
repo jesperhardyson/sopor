@@ -148,3 +148,12 @@ describe('kalendern när orter har flyttat', () => {
     expect(icsOf(out, 'b').match(/– kontrollera ditt område/g)).toHaveLength(2)
   })
 })
+
+describe('områdesfilen när orter har flyttat', () => {
+  it('ger båda områdena bytesdagen, så att områdessidan kan visa den', () => {
+    const out = build([moved])
+    expect(area(out, 'b').movedOn).toBe('2028-01-01')
+    expect(area(out, 'a1').movedOn).toBe('2028-01-01')
+    expect(area(out, 'a2').movedOn).toBeUndefined()
+  })
+})

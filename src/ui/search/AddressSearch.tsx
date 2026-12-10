@@ -5,7 +5,9 @@ import { kommunInText } from '@/domain/kommun'
 import { enterTarget, groupByKommun, isExactStreet, matchedTerm, normalize, stableMerge } from '@/domain/search'
 import type { Address } from '@/domain/types'
 import { missingKommuner, prefetchAddress, searchAll, suggestAll, warmUpSearch, type AreaPicker, type SearchOptions, type SearchResult } from '@/providers/registry'
+import { todayInStockholm } from '@/domain/dates'
 import { getSource } from '@/sources'
+import { useAreas } from '../hooks/useAreas'
 import { reportMissingKommun } from '@/lib/analytics'
 import { forgetChoice, loadChoice, type AreaChoice } from '@/lib/storage'
 import { cn } from '@/lib/utils'
@@ -383,7 +385,7 @@ export function AddressSearch({
           <span className="text-sm text-text-2">{choice.label ? `${choice.label} · ${choice.day}` : choice.day}</span>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-warn-bg px-2.5 py-0.5 text-[13px] font-extrabold text-warn">
             <UserCheck className="size-3.5" aria-hidden />
-            Ditt val, inte från {getSource(picker.sourceId)?.name ?? picker.kommun}
+            <ChoiceNote sourceId={picker.sourceId} areaId={choice.areaId} kommun={picker.kommun} />
           </span>
         </span>
         <ArrowRight className="size-4 shrink-0 text-primary" aria-hidden />
@@ -682,4 +684,13 @@ export function AddressSearch({
       )}
     </div>
   )
+}
+
+/** "Ditt val, inte från …", eller att det valda området läggs ner, så att man går vidare och väljer ett nytt. */
+function ChoiceNote({ sourceId, areaId, kommun }: { sourceId: string; areaId: string; kommun: string }) {
+  const source = getSource(sourceId)
+  const [areas] = useAreas(source?.selection === 'area' ? source : undefined)
+  const retired = areas.status === 'ready' ? areas.index.areas.find((a) => a.id === areaId)?.retired : undefined
+  if (retired && todayInStockholm() >= retired.publishedOn) return <>Ditt val · Området läggs ner</>
+  return <>Ditt val, inte från {source?.name ?? kommun}</>
 }
