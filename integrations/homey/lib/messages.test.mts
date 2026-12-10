@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SoporMessage, SoporSchedule } from './api.mjs'
-import { activeMessages, newMessages, warningText } from './messages.mjs'
+import { activeMessages, newMessages, successors, warningText } from './messages.mjs'
 
 const message = (over: Partial<SoporMessage> = {}): SoporMessage => ({
   id: 'nya-rutter-2026',
@@ -53,5 +53,33 @@ describe('warningText', () => {
 
   it('ger null utan meddelanden', () => {
     expect(warningText([])).toBeNull()
+  })
+})
+
+const norr = { id: 'trakt-11', name: 'Avesta norr', label: 'Område 4 norr', day: 'Måndag', url: 'https://x/norr' }
+
+describe('successors', () => {
+  it('ger en tom lista utan område och utan de nya fälten', () => {
+    expect(successors(schedule())).toEqual([])
+    expect(successors({ ...schedule(), area: null })).toEqual([])
+    expect(successors({ ...schedule(), area: { retiredOn: null, replacedBy: null } })).toEqual([])
+    expect(successors({ ...schedule(), area: {} })).toEqual([])
+  })
+
+  it('ger områdena som ersätter det valda', () => {
+    expect(successors({ ...schedule(), area: { retiredOn: '2028-01-01', replacedBy: [norr] } })).toEqual([norr])
+  })
+})
+
+describe('warningText när området läggs ner', () => {
+  const retired = 'Området läggs ner. Välj nytt område under Reparera.'
+
+  it('ersätter områdets eget meddelande, och källans andra följer efter', () => {
+    const own = message({ id: 'omrade-2028-trakt-4', title: 'Välj nytt område', text: 'Område 4 delas.' })
+    expect(warningText([message(), own], retired)).toBe(`${retired}\nHämtrutterna läggs om: Schemat kan bli fel.`)
+  })
+
+  it('visar varningen även utan meddelanden', () => {
+    expect(warningText([], retired)).toBe(retired)
   })
 })

@@ -794,6 +794,11 @@
           "template": "add_devices"
         }
       ],
+      "repair": [
+        {
+          "id": "omrade"
+        }
+      ],
       "images": {
         "small": "/drivers/adress/assets/images/small.png",
         "large": "/drivers/adress/assets/images/large.png",
