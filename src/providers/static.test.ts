@@ -131,3 +131,29 @@ describe('dataUpdatedAt', () => {
     expect(await createStaticProvider(avesta, fakeFetch()).dataUpdatedAt()).toBe('2026-10-29')
   })
 })
+
+describe('nedlagda områden', () => {
+  const withRetired: AddressIndexFile = {
+    ...index,
+    addresses: [
+      ...index.addresses,
+      ['trakt-4', 'Krylbo', '', ['2026-a'], { detail: 'Torsdag', searchTerms: ['Lejde'], retiredOn: '2027-01-01' }],
+    ],
+  }
+  const fetchWith = vi.fn(async (url: string) =>
+    url === '/data/avesta/addresses.json' ? new Response(JSON.stringify(withRetired)) : new Response('fel', { status: 404 }),
+  ) as unknown as typeof fetch
+
+  it('hittas i sökningen fram till dagen före', async () => {
+    const p = createStaticProvider(avesta, fetchWith, () => '2026-12-31')
+    expect((await p.searchAddresses('Lejde')).map((a) => a.id)).toContain('trakt-4')
+  })
+
+  it('hittas inte i sökningen från bytesdagen, men adressen finns kvar för resultatsidan', async () => {
+    const p = createStaticProvider(avesta, fetchWith, () => '2027-01-01')
+    expect((await p.searchAddresses('Lejde')).map((a) => a.id)).not.toContain('trakt-4')
+    expect((await p.suggestAddresses('Lejde')).map((a) => a.id)).not.toContain('trakt-4')
+    expect(await p.getAddress('trakt-4')).toEqual(expect.objectContaining({ id: 'trakt-4', street: 'Krylbo' }))
+    expect(await p.getAddress('trakt-4')).not.toHaveProperty('retiredOn')
+  })
+})

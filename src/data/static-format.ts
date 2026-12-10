@@ -1,7 +1,7 @@
 // Filformatet för den statiska providern: källfilerna i data/<kommun>/<år>/
 // och de genererade filerna i public/. Används av build-skriptet och providern.
 
-import { movedMessage, retiredMessage, type AreaChange } from '@/domain/area-changes'
+import { areaName, movedMessage, retiredMessage, type AreaChange } from '@/domain/area-changes'
 import { areaDetail } from '@/domain/areas'
 import { addDays, isValidDate } from '@/domain/dates'
 import { isFractionId } from '@/domain/fractions'
@@ -320,10 +320,6 @@ export function buildMunicipality(
 }
 
 /** Områdets namn i löptext: "område 3" ur etiketten "Område 3", annars namnet. */
-function areaName(area: Area): string {
-  return area.label ? area.label[0].toLowerCase() + area.label.slice(1) : area.name
-}
-
 /**
  * Gör källans ändringsfil till meddelanden och nedläggningar på områdena, klipper de nedlagda
  * områdenas scheman dagen före bytet och låter en efterföljare med en enda föregångare ärva dess
@@ -424,6 +420,6 @@ function applyAreaChanges(
     }
   }
 
-  for (const [id, { messages }] of result) areas.set(id, { ...areas.get(id)!, messages })
+  for (const [id, { messages, checkAreaFrom }] of result) areas.set(id, { ...areas.get(id)!, messages, ...(checkAreaFrom && { movedOn: checkAreaFrom }) })
   return result
 }

@@ -1,8 +1,9 @@
 // Ändrade områden: texterna som bygget gör av källans ändringsfil.
 // Spec: docs/specs/2026-12-09-andrade-omraden.md
 
-import { addDays, formatFull } from './dates.js'
-import type { SourceMessage } from './messages.js'
+import { addDays, formatFull, formatLong } from './dates.js'
+import { messagesOn, type SourceMessage } from './messages.js'
+import type { Area } from './types.js'
 
 /** En ort som flyttar mellan två områden som båda finns kvar. */
 export interface AreaMove {
@@ -97,4 +98,22 @@ export function retiredMessage(change: AreaChange, retirement: AreaRetirement, n
     validFrom: change.publishedOn,
     validTo: addDays(change.date, RETIRED_DAYS),
   }
+}
+
+/** "område 7", eller områdets namn när det saknar nummer. Så skrivs grannområden i texterna. */
+export function areaName(area: Area): string {
+  return area.label ? area.label[0].toLowerCase() + area.label.slice(1) : area.name
+}
+
+/** Raden under hämtdagen i områdeslistan, när området ändras. */
+export function areaNote(area: Area, all: Area[], today: string): string | undefined {
+  const day = (date: string) => `${formatLong(date).day} ${formatLong(date).month}`
+  const { retired } = area
+  if (retired) {
+    if (today < retired.publishedOn || today >= retired.on) return undefined
+    const names = retired.replacedBy.flatMap((id) => all.filter((a) => a.id === id).map(areaName))
+    return `Läggs ner ${day(retired.on)}, se ${swedishList(names)}`
+  }
+  const moved = messagesOn(area.messages, today).some((m) => m.id.startsWith(AREA_MESSAGE_PREFIX))
+  return area.movedOn && moved ? `Orter har flyttat in eller ut från ${day(area.movedOn)}` : undefined
 }
