@@ -1,0 +1,25 @@
+{
+  "changes": [
+    {
+      "id": "2027",
+      "date": "2027-01-01",
+      "publishedOn": "2026-12-10",
+      "moved": [
+        { "place": "Baggbo", "from": "trakt-1", "to": "trakt-8" },
+        { "place": "Djäknehyttan", "from": "trakt-1", "to": "trakt-8" },
+        { "place": "Skogsbo (Birger Carlssons väg, Getingvägen m.fl.)", "from": "trakt-2", "to": "trakt-10" },
+        { "place": "Kårbo", "from": "trakt-6", "to": "trakt-3" },
+        { "place": "Stora Dicka väster om riksväg 68", "from": "trakt-6", "to": "trakt-3" },
+        { "place": "Stora Dicka norr om Dickasjön", "from": "trakt-6", "to": "trakt-7" },
+        { "place": "Lilla Dicka norr om Dickasjön", "from": "trakt-6", "to": "trakt-7" },
+        { "place": "Månsbo öster om Kyrkogatan", "from": "trakt-6", "to": "trakt-1" },
+        { "place": "Kaplansgården", "from": "trakt-8", "to": "trakt-3" },
+        { "place": "Jularbo", "from": "trakt-8", "to": "trakt-3" },
+        { "place": "Mästerbo", "from": "trakt-8", "to": "trakt-3" },
+        { "place": "Isaksbo", "from": "trakt-8", "to": "trakt-3" },
+        { "place": "Sibirien (Grytnäs)", "from": "trakt-8", "to": "trakt-3" }
+      ],
+      "retired": []
+    }
+  ]
+}
