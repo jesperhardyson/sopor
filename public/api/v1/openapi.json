@@ -478,7 +478,9 @@
                               "Västansjö",
                               "område 7",
                               "trakt 7"
-                            ]
+                            ],
+                            "retiredOn": null,
+                            "replacedBy": null
                           }
                         }
                       ],
@@ -554,7 +556,9 @@
                               "Västansjö",
                               "område 7",
                               "trakt 7"
-                            ]
+                            ],
+                            "retiredOn": null,
+                            "replacedBy": null
                           }
                         }
                       ],
@@ -1064,7 +1068,9 @@
           "label",
           "places",
           "otherDays",
-          "searchTerms"
+          "searchTerms",
+          "retiredOn",
+          "replacedBy"
         ],
         "properties": {
           "day": {
@@ -1098,6 +1104,65 @@
               "type": "string"
             },
             "description": "Det webbens sökning matchar på utöver namnet: platserna, sökord som gator och etiketten. Använd för att filtrera listan."
+          },
+          "retiredOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Dagen området läggs ner (YYYY-MM-DD). Från den dagen har området inga hämtningar. null när området inte läggs ner, eller innan källan har publicerat det."
+          },
+          "replacedBy": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/AreaSuccessor"
+            },
+            "description": "De områden som ersätter ett område som läggs ner. Låt användaren välja ett av dem och spara dess url i stället. null när området inte läggs ner."
+          }
+        }
+      },
+      "AreaSuccessor": {
+        "type": "object",
+        "description": "Ett område som ersätter ett nedlagt område.",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "label",
+          "day",
+          "url"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Områdets id, stabilt som ett adress-id."
+          },
+          "name": {
+            "type": "string",
+            "description": "Områdets namn, att visa."
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Områdets etikett, t.ex. \"Område 4 norr\". null när källan inte har någon."
+          },
+          "day": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Hämtdagen, t.ex. \"Måndag, udda vecka\"."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Områdets schema i API:t, att spara i stället för det nedlagda områdets."
           }
         }
       },
