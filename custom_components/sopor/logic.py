@@ -323,6 +323,20 @@ def active_messages(schedule: Schedule, today: str) -> list[Message]:
     return [m for m in schedule.get("messages", []) if m["validFrom"] <= today <= m["validTo"]]
 
 
+AREA_MESSAGE_PREFIX = "omrade-"
+
+
+def issue_messages(schedule: Schedule, today: str) -> list[Message]:
+    """Meddelandena som blir ärenden. Ett nedlagt områdes eget meddelande ersätts av ärendet som väljer nytt område."""
+    retired = bool(successors(schedule))
+    return [m for m in active_messages(schedule, today) if not (retired and m["id"].startswith(AREA_MESSAGE_PREFIX))]
+
+
+def successor_label(successor: Successor) -> str:
+    """ "Område 4 norr – Måndag, jämn vecka" med namnet först, så att ett område utan nummer också går att känna igen."""
+    return " – ".join(part for part in (successor["name"], successor["label"], successor["day"]) if part)
+
+
 def successors(schedule: Schedule) -> list[Successor]:
     """Områdena som ersätter det valda, när det läggs ner. Tom lista för adresser och svar från ett äldre API."""
     area = schedule.get("area") or {}

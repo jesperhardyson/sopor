@@ -90,6 +90,24 @@
     "source_message": {
       "title": "{title}",
       "description": "{text}"
+    },
+    "area_retired": {
+      "title": "Området för {title} läggs ner",
+      "fix_flow": {
+        "step": {
+          "omrade": {
+            "title": "Välj nytt område",
+            "description": "Området för {title} läggs ner hos källan. Välj vilket av de nya områdena du hör till. Sopor kan inte veta det åt dig, så jämför gärna med källans områdessida. Ta bort det gamla området ur din kalender om du har lagt till det där.",
+            "data": {
+              "omrade": "Nytt område"
+            }
+          }
+        },
+        "abort": {
+          "already_configured": "Det nya området är redan tillagt. Ta bort den här adressen i stället.",
+          "not_loaded": "Integrationen är inte igång. Försök igen om en stund."
+        }
+      }
     }
   },
   "entity": {

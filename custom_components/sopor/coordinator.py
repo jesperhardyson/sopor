@@ -16,10 +16,11 @@ from .api import Schedule, SoporClient, SoporError
 from .const import CONF_HIDDEN, DOMAIN, UPDATE_INTERVAL
 from .logic import (
     ScheduleChange,
-    active_messages,
+    issue_messages,
     lang_of,
     message_text,
     schedule_changes,
+    successors,
     today_in_stockholm,
     without_fractions,
 )
@@ -111,7 +112,28 @@ class SoporCoordinator(DataUpdateCoordinator[Schedule]):
     def async_update_listeners(self) -> None:
         """Håller ärendena för källans meddelanden i takt med datan och dagens datum."""
         super().async_update_listeners()
+        self._sync_area_issue()
         self._sync_message_issues()
+
+    @callback
+    def _sync_area_issue(self) -> None:
+        """Ett ärende som går att åtgärda medan området har efterföljare, alltså läggs ner."""
+        if self.data is None:
+            return
+        issue_id = f"area_retired_{self.config_entry.entry_id}"
+        if not successors(self.data):
+            ir.async_delete_issue(self.hass, DOMAIN, issue_id)
+            return
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            issue_id,
+            is_fixable=True,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key="area_retired",
+            translation_placeholders={"title": self.config_entry.title},
+            data={"entry_id": self.config_entry.entry_id},
+        )
 
     @callback
     def _sync_message_issues(self) -> None:
@@ -120,7 +142,7 @@ class SoporCoordinator(DataUpdateCoordinator[Schedule]):
         try:
             source = self.config_entry.data["source"]
             prefix = message_issue_prefix(source)
-            for message in active_messages(self.data, self.today):
+            for message in issue_messages(self.data, self.today):
                 # Ett ignorerat ärende förblir ignorerat när det skapas igen med samma id
                 ir.async_create_issue(
                     self.hass,
@@ -139,7 +161,7 @@ class SoporCoordinator(DataUpdateCoordinator[Schedule]):
             keep = {
                 prefix + m["id"]
                 for data in [self.data, *source_data(self.hass, source)]
-                for m in active_messages(data, self.today)
+                for m in issue_messages(data, self.today)
             }
             delete_message_issues(self.hass, source, keep)
         except KeyError, TypeError:
