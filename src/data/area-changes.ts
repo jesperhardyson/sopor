@@ -1,32 +1,11 @@
 // Ändringsfilen data/<källa>/omradesandringar.json: källans omläggningar av områdena, för alla år.
 // Spec: docs/specs/2026-12-09-andrade-omraden.md
 
+import type { AreaChange } from '@/domain/area-changes'
 import { isValidDate } from '@/domain/dates'
 import { DataError } from './static-format'
 
-/** En ort som flyttar mellan två områden som båda finns kvar. */
-export interface AreaMove {
-  place: string
-  from: string
-  to: string
-}
-
-/** Ett område som läggs ner, delas eller slås ihop, med de nya områdena. */
-export interface AreaRetirement {
-  id: string
-  replacedBy: string[]
-}
-
-export interface AreaChange {
-  /** Unikt inom källan och återanvänds aldrig, eftersom det ingår i meddelandenas id. */
-  id: string
-  /** Dagen ändringen börjar gälla. */
-  date: string
-  /** Dagen besöket börjar se ändringen. */
-  publishedOn: string
-  moved: AreaMove[]
-  retired: AreaRetirement[]
-}
+export type { AreaChange, AreaMove, AreaRetirement } from '@/domain/area-changes'
 
 export interface AreaChangesFile {
   changes: AreaChange[]
