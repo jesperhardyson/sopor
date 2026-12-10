@@ -138,3 +138,13 @@ describe('buildMunicipality med ändringsfil', () => {
     expect(() => buildMunicipality([plain], source, { changes: [moved] })).toThrow(/områden/)
   })
 })
+
+describe('kalendern när orter har flyttat', () => {
+  it('märker första tömningen från bytesdagen i båda områdena', () => {
+    const out = build([moved])
+    expect(icsOf(out, 'b')).toContain('SUMMARY:Sopor: Matavfall – kontrollera ditt område')
+    expect(icsOf(out, 'a1')).toMatch(/SUMMARY:Sopor: Matavfall – kontrollera ditt område/)
+    expect(icsOf(out, 'a2')).not.toContain('kontrollera ditt område')
+    expect(icsOf(out, 'b').match(/– kontrollera ditt område/g)).toHaveLength(2)
+  })
+})

@@ -43,6 +43,8 @@ export function deviationText(event: PickupEvent): string | undefined {
   return `Flyttad från ${weekday} ${day} ${month} (${deviation.reason}).`
 }
 
+const CHECK_AREA = ' – kontrollera ditt område'
+
 export function buildIcs(input: {
   address: Address
   kommunName: string
@@ -55,8 +57,13 @@ export function buildIcs(input: {
   reminder?: ReminderId
   /** Området läggs ner: en händelse på bytesdagen ber prenumeranten välja nytt område. */
   chooseAgain?: { date: string; text: string; url: string }
+  /**
+   * Orter har flyttat till eller från området från det här datumet. Första tömningen från dagen märks i rubriken
+   * och i påminnelsen, eftersom en egen händelse samma dag skulle få samma UID.
+   */
+  checkAreaFrom?: string
 }): string {
-  const { address, kommunName, schedule, notice, messages, chooseAgain, host = 'sopor.hardyson.se', reminder = DEFAULT_REMINDER } = input
+  const { address, kommunName, schedule, notice, messages, chooseAgain, checkAreaFrom, host = 'sopor.hardyson.se', reminder = DEFAULT_REMINDER } = input
 
   const lines = [
     'BEGIN:VCALENDAR',
@@ -70,9 +77,11 @@ export function buildIcs(input: {
     'X-PUBLISHED-TTL:P1D',
   ]
 
+  const checkDate = checkAreaFrom && schedule.events.find((e) => e.date >= checkAreaFrom)?.date
   for (const event of schedule.events) {
     const names = sortFractions(event.fractions).map((f) => event.labels?.[f] ?? FRACTIONS[f].name)
-    const summary = `Sopor: ${names.join(' + ')}${event.estimated ? ' (beräknat)' : ''}`
+    const check = event.date === checkDate ? CHECK_AREA : ''
+    const summary = `Sopor: ${names.join(' + ')}${event.estimated ? ' (beräknat)' : ''}${check}`
     const eventMessages = messagesOn(messages, event.date)
     // Ett nytt meddelande ändrar händelsen, så tidsstämpeln följer med. Den beror bara på datan, så filen blir densamma vid varje bygge.
     const eventStamp = `${compact([schedule.updatedAt, ...eventMessages.map((m) => m.validFrom)].sort().at(-1)!)}T000000Z`
@@ -91,7 +100,7 @@ export function buildIcs(input: {
       ...REMINDERS[reminder].alarms.flatMap(({ trigger, prefix }) => [
         'BEGIN:VALARM',
         'ACTION:DISPLAY',
-        `DESCRIPTION:${escapeText(`${prefix}: ${names.join(' + ')}`)}`,
+        `DESCRIPTION:${escapeText(`${prefix}: ${names.join(' + ')}${check}`)}`,
         `TRIGGER:${trigger}`,
         'END:VALARM',
       ]),

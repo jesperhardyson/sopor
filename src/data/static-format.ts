@@ -285,7 +285,7 @@ export function buildMunicipality(
 
   const areaMessages = changes?.changes.length
     ? applyAreaChanges(changes.changes, { areas, addresses, scheduleFiles, areaYears })
-    : new Map<string, { messages: SourceMessage[]; chooseAgain?: { date: string; text: string } }>()
+    : new Map<string, { messages: SourceMessage[]; chooseAgain?: { date: string; text: string }; checkAreaFrom?: string }>()
 
   const index: AddressIndexFile = {
     sourceId: source.id,
@@ -303,6 +303,7 @@ export function buildMunicipality(
       schedule: mergeParts(a.refs.map((ref) => scheduleFiles.get(ref)!)),
       notice: areaNoticeText(source),
       messages: [...(source.messages ?? []), ...(areaMessages.get(id)?.messages ?? [])],
+      checkAreaFrom: areaMessages.get(id)?.checkAreaFrom,
       chooseAgain: areaMessages.get(id)?.chooseAgain && {
         ...areaMessages.get(id)!.chooseAgain!,
         url: `https://sopor.hardyson.se/${source.id}/${id}`,
@@ -337,13 +338,13 @@ function applyAreaChanges(
     scheduleFiles: Map<string, ScheduleFile>
     areaYears: { validFrom: string; year: number; ids: Set<string> }[]
   },
-): Map<string, { messages: SourceMessage[]; chooseAgain?: { date: string; text: string } }> {
+): Map<string, { messages: SourceMessage[]; chooseAgain?: { date: string; text: string }; checkAreaFrom?: string }> {
   const { areas, addresses, scheduleFiles, areaYears } = data
   const file = 'omradesandringar.json'
   if (areaYears.length === 0) throw new DataError(`${file}: källan har inga områden`)
   const years = [...areaYears].sort((a, b) => a.validFrom.localeCompare(b.validFrom))
   const nameOf = (id: string) => areaName(areas.get(id)!)
-  const result = new Map<string, { messages: SourceMessage[]; chooseAgain?: { date: string; text: string } }>()
+  const result = new Map<string, { messages: SourceMessage[]; chooseAgain?: { date: string; text: string }; checkAreaFrom?: string }>()
   const add = (id: string, message: SourceMessage) => {
     const entry = result.get(id) ?? { messages: [] }
     entry.messages.push(message)
@@ -375,7 +376,9 @@ function applyAreaChanges(
 
     for (const id of new Set(change.moved.flatMap((m) => [m.from, m.to]))) {
       const message = movedMessage(change, id, nameOf)
-      if (message) add(id, message)
+      if (!message) continue
+      add(id, message)
+      result.get(id)!.checkAreaFrom ??= change.date
     }
     for (const r of change.retired) {
       const message = retiredMessage(change, r, nameOf)
