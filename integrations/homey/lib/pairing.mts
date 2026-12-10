@@ -1,7 +1,7 @@
 // Adressökningen i parningen: ett fält, "gata husnummer" och gärna ", ort".
 // Orten filtreras här och inte i API:t, eftersom källorna tolkar ort i frågan olika.
 
-import type { SoporClient, SoporSearch, SoporSearchHit, SoporSources } from './api.mjs'
+import type { SoporAddress, SoporClient, SoporSearch, SoporSearchHit, SoporSources } from './api.mjs'
 
 /** Fler träffar än så visas som en lista med orter att välja bland först. */
 export const MAX_LIST = 12
@@ -84,3 +84,8 @@ export function placeCovered(names: string[], place: string): boolean {
   })
 }
 
+
+/** Enhetens standardnamn: "Storgatan 2, Uppsala", med områdets dag och nummer efter ett tankstreck. */
+export function deviceName(hit: Pick<SoporAddress, 'street' | 'locality' | 'kommun' | 'detail'>): string {
+  return `${hit.street}, ${hit.locality || hit.kommun}${hit.detail ? ` – ${hit.detail}` : ''}`
+}

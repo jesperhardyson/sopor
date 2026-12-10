@@ -22,7 +22,8 @@
   "device": {
     "gone": "The address no longer exists at the source. Repair or remove the device.",
     "waiting": "Waiting for the schedule from Sopor.",
-    "badTime": "Write the time as HH:MM, for example 18:00."
+    "badTime": "Write the time as HH:MM, for example 18:00.",
+    "areaRetired": "The area is being retired. Choose a new area under Repair."
   },
   "anyFraction": "Any waste",
   "widget": {
@@ -45,5 +46,13 @@
     "name": "Name",
     "add": "Add",
     "intro": "Add one bin for each waste bin you have. Tick what goes in the bin. A bin with several compartments can hold several waste types. The bin shows when it is next emptied and has a switch to mark it as put out."
+  },
+  "repair": {
+    "intro": "Choose which of the new areas you belong to. Sopor can't know this for you, so compare with the source's area page.",
+    "none": "The area isn't being retired, so there is nothing to choose. If the address is gone, remove the device and add it again.",
+    "choose": "Choose",
+    "saved": "Done. The device now fetches the schedule for the new area.",
+    "failed": "The area couldn't be changed. Try again in a moment.",
+    "savedRename": "Done. The device now fetches the schedule for the new area. Its name still mentions the old area, so consider renaming the device."
   }
 }

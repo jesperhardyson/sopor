@@ -1,8 +1,9 @@
 import Homey from 'homey'
 import type SoporApp from '../../app.mjs'
 import type { SoporSearchHit } from '../../lib/api.mjs'
-import { areaLinks, findHits, kommunNames, notices, parseQuery, placeCovered, placeKey, places } from '../../lib/pairing.mjs'
+import { areaLinks, deviceName, findHits, kommunNames, notices, parseQuery, placeCovered, placeKey, places } from '../../lib/pairing.mjs'
 import { ANY, fractionChoices } from '../../lib/schedule.mjs'
+import { repairHandlers } from '../../lib/repair.mjs'
 import type AddressDevice from './device.mjs'
 
 /** Autocomplete-valet, där "Någon fraktion" blir null */
@@ -19,10 +20,6 @@ interface CardArgs {
 const matchesFraction = (args: CardArgs, state: { fractions: string[] }) => {
   const fraction = chosenFraction(args.fraktion)
   return fraction === null || state.fractions.includes(fraction)
-}
-
-function deviceName(hit: SoporSearchHit): string {
-  return `${hit.street}, ${hit.locality || hit.kommun}${hit.detail ? ` – ${hit.detail}` : ''}`
 }
 
 export default class AddressDriver extends Homey.Driver {
@@ -52,6 +49,13 @@ export default class AddressDriver extends Homey.Driver {
     this.homey.flow.getActionCard('vad_hamtas').registerRunListener(async (args: CardArgs) => {
       return args.device.whatIsCollected(Number(args.nar))
     })
+  }
+
+  /** Reparera: när enhetens område läggs ner väljer användaren ett av områdena som ersätter det. */
+  async onRepair(session: Homey.Driver.PairSession, device: AddressDevice) {
+    const handlers = repairHandlers(device)
+    session.setHandler('successors', handlers.successors)
+    session.setHandler('choose', handlers.choose)
   }
 
   async onPair(session: Homey.Driver.PairSession) {

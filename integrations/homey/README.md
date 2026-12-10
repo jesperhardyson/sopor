@@ -15,6 +15,7 @@ Appen finns som testversion i Homey App Store: [homey.app/a/se.hardyson.sopor/te
   - *Och:* en avfallstyp hämtas (inte) i dag, i morgon, i övermorgon eller om N dagar, och ett sopkärl är (inte) utställt.
   - *Då:* uppdatera hämtschemat, markera ett sopkärl som utställt eller intaget, och "vilka sopor hämtas …?" (Advanced Flow).
 - **Meddelanden från källan:** när källan meddelar något, till exempel att hämtrutterna läggs om, visas det som en varning på adressens enhet medan det gäller. Triggern *Källan har ett nytt meddelande* går en gång per meddelande, med `rubrik`, `text` och `lank` (tom när källan inte har någon sida om saken).
+- **När området läggs ner:** i kommuner där du väljer område kan ett område läggas ner, delas eller slås ihop. Då säger varningen på enheten att du ska välja nytt område under *Reparera*. Där väljer du vilket av de nya områdena du hör till, och enheten hämtar schemat för det. Appen väljer aldrig åt dig, och enhetens namn ändras inte, så byt gärna namn på den själv.
 - **Widget:** "Nästa hämtning" för Homeys dashboards.
 
 Vilka kommuner som finns syns på [sopor.hardyson.se/bidra](https://sopor.hardyson.se/bidra#kommuner).

@@ -49,6 +49,22 @@ export interface SoporMessage {
   validTo: string
 }
 
+/** Ett område som ersätter ett nedlagt. `url` är dess /adress. */
+export interface SoporSuccessor {
+  id: string
+  name: string
+  label: string | null
+  day: string | null
+  url: string
+}
+
+/** Det valda området. Bara fälten appen använder är med. */
+export interface SoporArea {
+  /** Saknas i svar från API:t före ändrade områden. */
+  retiredOn?: string | null
+  replacedBy?: SoporSuccessor[] | null
+}
+
 export interface SoporSchedule {
   apiVersion: string
   today: string
@@ -58,6 +74,8 @@ export interface SoporSchedule {
   links: { ics: string; web: string }
   /** Saknas i svar som sparades innan API:t fick fältet. */
   messages?: SoporMessage[]
+  /** null för adresser utan områdesval. Saknas i svar som sparades innan API:t fick fältet. */
+  area?: SoporArea | null
 }
 
 export interface SoporSources {

@@ -22,7 +22,8 @@
   "device": {
     "gone": "Adressen finns inte längre hos källan. Reparera eller ta bort enheten.",
     "waiting": "Väntar på schemat från Sopor.",
-    "badTime": "Skriv tiden som HH:MM, till exempel 18:00."
+    "badTime": "Skriv tiden som HH:MM, till exempel 18:00.",
+    "areaRetired": "Området läggs ner. Välj nytt område under Reparera."
   },
   "anyFraction": "Något avfall",
   "widget": {
@@ -45,5 +46,13 @@
     "name": "Namn",
     "add": "Lägg till",
     "intro": "Lägg till ett kärl för varje sopkärl du har. Kryssa i det som slängs i kärlet. Ett kärl med flera fack kan ha flera avfallstyper. Kärlet visar när det töms nästa gång och har en knapp för att markera att det är utställt."
+  },
+  "repair": {
+    "intro": "Välj vilket av de nya områdena du hör till. Sopor kan inte veta det åt dig, så jämför gärna med källans områdessida.",
+    "none": "Området läggs inte ner, så det finns inget att välja. Är adressen borta kan du ta bort enheten och lägga till den igen.",
+    "choose": "Välj",
+    "saved": "Klart. Enheten hämtar nu schemat för det nya området.",
+    "failed": "Det gick inte att byta område. Försök igen om en stund.",
+    "savedRename": "Klart. Enheten hämtar nu schemat för det nya området. Namnet nämner fortfarande det gamla området, så byt gärna namn på enheten."
   }
 }

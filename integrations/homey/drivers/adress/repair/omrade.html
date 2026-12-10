@@ -1,0 +1,54 @@
+<p id="intro" data-i18n="repair.intro"></p>
+<div id="choices"></div>
+<p id="status" role="status"></p>
+
+<style>
+  #choices { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+  #choices small { display: block; font-weight: normal; }
+  #status:empty { display: none; }
+</style>
+
+<script type="text/javascript">
+  const choices = document.getElementById('choices')
+  const status = document.getElementById('status')
+
+  // Ett knapptryck per område. Valet görs av användaren, aldrig åt hen.
+  function choice({ id, name, description }) {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'homey-button-secondary-full'
+    button.textContent = name
+    if (description) {
+      const small = document.createElement('small')
+      small.textContent = description
+      button.append(small)
+    }
+    button.addEventListener('click', async () => {
+      for (const b of choices.querySelectorAll('button')) b.disabled = true
+      try {
+        const { rename } = await Homey.emit('choose', id)
+        // Appar får inte byta enhetens namn, så standardnamnet med det gamla området blir användarens sak
+        await Homey.alert(Homey.__(rename ? 'repair.savedRename' : 'repair.saved'))
+        Homey.done()
+      } catch (error) {
+        status.textContent = Homey.__('repair.failed')
+        for (const b of choices.querySelectorAll('button')) b.disabled = false
+      }
+    })
+    return button
+  }
+
+  Homey.emit('successors').then(
+    (list) => {
+      if (!list.length) {
+        document.getElementById('intro').hidden = true
+        status.textContent = Homey.__('repair.none')
+        return
+      }
+      choices.replaceChildren(...list.map(choice))
+    },
+    () => {
+      status.textContent = Homey.__('repair.failed')
+    },
+  )
+</script>

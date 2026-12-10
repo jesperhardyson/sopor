@@ -2,7 +2,7 @@ import Homey from 'homey'
 import type SoporApp from '../../app.mjs'
 import { SoporError, type SoporSchedule } from '../../lib/api.mjs'
 import { addDays, languageOf, shortDate, stockholmTime, todayInStockholm } from '../../lib/dates.mjs'
-import { activeMessages, newMessages, warningText } from '../../lib/messages.mjs'
+import { activeMessages, newMessages, successors, warningText } from '../../lib/messages.mjs'
 import { REMINDER_TIMES, isValidTime, reminderDue } from '../../lib/reminder.mjs'
 import { KNOWN_FRACTIONS, changeText, collectedOn, daysToNext, fractionIds, fractionName, fractionsOn, nextText, scheduleChanges, summary, tomorrowText, withoutFractions } from '../../lib/schedule.mjs'
 
@@ -181,7 +181,9 @@ export default class AddressDevice extends Homey.Device {
     // Hela schemat, eftersom dolda avfallstyper inte påverkar meddelandena
     const schedule = this.storedSchedule
     if (!schedule) return
-    const warning = warningText(activeMessages(schedule, today))
+    // Läggs området ner pekar varningen på Reparera, där användaren väljer ett nytt
+    const retired = successors(schedule).length ? this.homey.__('device.areaRetired') : null
+    const warning = warningText(activeMessages(schedule, today), retired)
     if (warning !== this.warning) {
       if (warning) await this.setWarning(warning)
       else await this.unsetWarning()
