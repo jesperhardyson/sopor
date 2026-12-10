@@ -34,5 +34,9 @@
   "1.4.1": {
     "en": "New description and simpler widget previews, following the App Store guidelines.",
     "sv": "Ny beskrivning och enklare widgetbilder, enligt App Storens riktlinjer."
+  },
+  "1.5.0": {
+    "en": "When an area is retired, the device shows a warning and Repair lets you choose the new area.",
+    "sv": "När ett område läggs ner visar enheten en varning, och under Reparera väljer du det nya området."
   }
 }
