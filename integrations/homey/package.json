@@ -20,16 +20,16 @@
     "forhandsvisning": "tsx scripts/forhandsvisning.mts"
   },
   "devDependencies": {
-    "@tsconfig/node22": "^22.0.6",
+    "@tsconfig/node22": "^22.0.7",
     "@types/homey": "npm:homey-apps-sdk-v3-types@^1.8.3",
-    "@types/node": "^22.19.0",
-    "homey": "^4.6.3",
+    "@types/node": "^22.20.7",
+    "homey": "^4.6.4",
     "tsx": "^4.23.15",
     "typescript": "~7.0.2",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "overrides": {
-    "minimatch": "^11.0.3",
+    "minimatch": "^11.0.10",
     "package-json": "^7.0.0",
     "sharp": "^0.35.5",
     "tmp": "^0.2.7",
