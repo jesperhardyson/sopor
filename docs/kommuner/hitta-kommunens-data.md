@@ -106,6 +106,7 @@ Kommunerna som redan är live på sajten listas på [Om-sidan](https://sopor.har
 | Knivsta | – | – | EDP Future svarar men är tom (`futureweb.knivsta.se/FutureWeb`, 2026-11-03) | – | Inte med |
 | Sjöbo | – | – | EDP Future svarar men är tom (`edp.sjobo.se/FutureWeb`, 2026-11-03) | – | Inte med |
 | Håbo | – | – | EDP Future svarar men är tom (`edpmobile.habo.se/FutureWeb`, 2026-11-03) | – | Inte med |
+| Skurup | Kommunen (PreZero till och med 2026, sedan Nordisk Återvinning) | – | PreZeros hämtkalender har ett publikt JSON-API (`prezero.se/api/wastecollection/GetWasteCollections?county=SKURUP`), men bara med datum för 2026, och robots.txt stänger `/api/`. Nordisk Återvinning, som tar över vid årsskiftet, länkar till EDP Future (`edpfutureweb.nordiskatervinning.se/EDPFutureWeb`), men Cloudflare svarar 403 med en utmaning på allt som inte är en webbläsare (2026-12-09) | – | Inte med. Nordisk Återvinning har fått frågan om att släppa igenom Sopors User-Agent (2026-12-09). Samma tjänst kan ha 2027 för Gagnef, Leksand, Rättvik och Vansbro (#168) |
 
 Lärdomar så här långt:
 
