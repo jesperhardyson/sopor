@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { FRACTIONS as FRACTION_REGISTRY } from '@/domain/fractions'
@@ -27,6 +27,13 @@ describe('theme.css', () => {
   it.each(TOKENS)('definierar --%s i både ljust och mörkt läge', (token) => {
     expect(value(':root', token)).toBeDefined()
     expect(value('.dark', token)).toBeDefined()
+  })
+
+  it('har skuggorna som tokens, inte som hårdkodade färger i komponenterna', () => {
+    const files = readdirSync(path.resolve(import.meta.dirname, '../ui'), { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.tsx'))
+    for (const f of files) {
+      expect(readFileSync(path.resolve(import.meta.dirname, '../ui', f), 'utf8'), f).not.toMatch(/shadow-\[[^\]]*#[0-9A-Fa-f]{3,8}/)
+    }
   })
 
   it('använder designens primärfärg', () => {

@@ -59,6 +59,9 @@
     --radius-2xl: calc(var(--radius) * 1.8);
     --radius-3xl: calc(var(--radius) * 2.2);
     --radius-4xl: calc(var(--radius) * 2.6);
+    /* Skuggorna under sökfältet och listorna som fäller ut från det */
+    --shadow-field: 0 4px 16px #1B231F0D;
+    --shadow-popover: 0 12px 32px #1B231F1F;
 }
 
 :root {

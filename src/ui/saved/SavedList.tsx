@@ -1,7 +1,7 @@
 import { ChevronRight, Megaphone, Smartphone, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { daysBetween, formatLong, formatShort, relativeDayLabel, todayInStockholm } from '@/domain/dates'
+import { daysBetween, formatLong, formatShort, relativeDayLabel } from '@/domain/dates'
 import { activeMessages } from '@/domain/messages'
 import { nextPickup, SCHEDULE_ENDING_DAYS } from '@/domain/schedule'
 import { streetAndLocality } from '@/domain/address'
@@ -12,6 +12,7 @@ import { useAreas } from '../hooks/useAreas'
 import { useSchedule } from '../hooks/useSchedule'
 import { ForgetAll } from './ForgetAll'
 import { NameIcon } from './NameIcon'
+import { useToday } from '../hooks/useToday'
 
 /** `withMessages` bara på första kortet per källa, så att samma besked inte upprepas. */
 function SavedCard({ saved, today, withMessages }: { saved: SavedAddress; today: string; withMessages: boolean }) {
@@ -68,7 +69,9 @@ function SavedCard({ saved, today, withMessages }: { saved: SavedAddress; today:
   )
 }
 
-export function SavedList({ today = todayInStockholm() }: { today?: string }) {
+export function SavedList({ today: fixedToday }: { today?: string }) {
+  const liveToday = useToday()
+  const today = fixedToday ?? liveToday
   const [saved, setSaved] = useState(loadSaved)
   const [editing, setEditing] = useState(false)
 

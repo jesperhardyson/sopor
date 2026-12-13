@@ -144,6 +144,8 @@ function keep(prev: State, incoming: Address[], query: string, choosing: boolean
   return choosing ? rows : exactFirst(query, rows)
 }
 
+const hitCount = (n: number) => (n === 1 ? '1 träff' : `${n} träffar`)
+
 export function AddressSearch({
   search = searchAll,
   suggest = suggestAll,
@@ -216,6 +218,10 @@ export function AddressSearch({
       document.removeEventListener('click', onClick)
     }
   }, [query, onDeactivate])
+
+  // Den fullständiga sökningen efter Enter. Ändras frågan hör ett sent svar till en gammal fråga.
+  const submittedSearch = useRef<AbortController | null>(null)
+  useEffect(() => () => submittedSearch.current?.abort(), [query])
 
   useEffect(() => {
     if (normalize(query).length < 2) {
@@ -359,13 +365,18 @@ export function AddressSearch({
       }
       setSubmitted(true)
       if (normalize(query).length < 2) return
-      search(query, undefined, undefined, { submitted: true }).then(
+      submittedSearch.current?.abort()
+      const controller = new AbortController()
+      submittedSearch.current = controller
+      search(query, controller.signal, undefined, { submitted: true }).then(
         (fresh) => {
-          if (fresh.addresses.length === 0 && fresh.areaPickers.length === 0) return
+          if (controller.signal.aborted || (fresh.addresses.length === 0 && fresh.areaPickers.length === 0)) return
           setState({ kind: 'results', query, results: fresh.addresses, pickers: fresh.areaPickers, failed: fresh.failed })
           openOrMark(fresh.addresses, fresh.areaPickers)
         },
-        () => setState({ kind: 'error' }),
+        () => {
+          if (!controller.signal.aborted) setState({ kind: 'error' })
+        },
       )
     } else if (e.key === 'Escape') {
       setState({ kind: 'idle' })
@@ -530,7 +541,7 @@ export function AddressSearch({
           inputRef.current?.focus()
         }}
         className={cn(
-          'flex h-[62px] cursor-text items-center gap-2.5 rounded-[18px] border-[1.5px] border-border bg-surface pr-4 pl-[18px] shadow-[0_4px_16px_#1B231F0D] transition-colors lg:h-[76px] lg:gap-3.5 lg:rounded-[22px] lg:pr-5 lg:pl-6',
+          'flex h-[62px] cursor-text items-center gap-2.5 rounded-[18px] border-[1.5px] border-border bg-surface pr-4 pl-[18px] shadow-field transition-colors lg:h-[76px] lg:gap-3.5 lg:rounded-[22px] lg:pr-5 lg:pl-6',
           'focus-within:border-2 focus-within:border-primary focus-within:shadow-[0_0_10px_color-mix(in_srgb,var(--primary)_20%,transparent)]',
         )}
       >
@@ -588,6 +599,10 @@ export function AddressSearch({
         )}
       </div>
 
+      {/* Finns alltid, så att skärmläsare märker när antalet ändras */}
+      <p aria-live="polite" className="sr-only">
+        {open ? hitCount(results.length + pickers.length) : ''}
+      </p>
       {open && (
         <div
           onPointerEnter={() => {
@@ -599,7 +614,7 @@ export function AddressSearch({
             // Det som väntade på att användaren skulle bli klar.
             setState((prev) => (prev.kind === 'results' ? { ...prev, results: exactFirst(prev.query, prev.results) } : prev))
           }}
-          className="absolute inset-x-0 top-full z-20 mt-3 rounded-[18px] border border-border bg-surface p-1.5 shadow-[0_12px_32px_#1B231F1F]"
+          className="absolute inset-x-0 top-full z-20 mt-3 rounded-[18px] border border-border bg-surface p-1.5 shadow-popover"
         >
         <ul id={listId} role="listbox" aria-label="Adresser" className="flex flex-col">
           {list.map((section, s) =>
@@ -634,7 +649,7 @@ export function AddressSearch({
       )}
 
       {showSkeleton && (
-        <div className="absolute inset-x-0 top-full z-20 mt-3 rounded-[18px] border border-border bg-surface p-1.5 shadow-[0_12px_32px_#1B231F1F]">
+        <div className="absolute inset-x-0 top-full z-20 mt-3 rounded-[18px] border border-border bg-surface p-1.5 shadow-popover">
           {[
             ['w-[132px]', 'w-[150px]'],
             ['w-[112px]', 'w-[120px]'],
@@ -659,24 +674,24 @@ export function AddressSearch({
       {(showNotFound || state.kind === 'error') && (
         <div className="absolute inset-x-0 top-full z-20 mt-3 flex flex-col gap-3">
           {showNotFound && state.failed.length > 0 && (
-            <p className="rounded-2xl border border-border bg-surface px-4 py-3 text-sm font-semibold text-warn shadow-[0_12px_32px_#1B231F1F]">
+            <p className="rounded-2xl border border-border bg-surface px-4 py-3 text-sm font-semibold text-warn shadow-popover">
               {state.failed.map((id) => getSource(id)?.name ?? id).join(', ')} svarar inte just nu.
             </p>
           )}
           {showNotFound && state.pending && (
-            <p role="status" className="flex items-center gap-2 rounded-2xl border border-border bg-surface px-4 py-3 text-sm text-text-2 shadow-[0_12px_32px_#1B231F1F]">
+            <p role="status" className="flex items-center gap-2 rounded-2xl border border-border bg-surface px-4 py-3 text-sm text-text-2 shadow-popover">
               <LoaderCircle className="size-4 animate-spin text-primary" aria-hidden />
               Söker hos fler källor…
             </p>
           )}
           {showNotFound &&
             (state.missing.length > 0 ? (
-              <MissingKommun kommuner={state.missing} className="shadow-[0_12px_32px_#1B231F1F]" />
+              <MissingKommun kommuner={state.missing} className="shadow-popover" />
             ) : (
-              <NotFound suggestions={state.suggestions} kommun={kommun} areaHref={areaHref} className="shadow-[0_12px_32px_#1B231F1F]" />
+              <NotFound suggestions={state.suggestions} kommun={kommun} areaHref={areaHref} className="shadow-popover" />
             ))}
           {state.kind === 'error' && (
-            <p role="alert" className="rounded-2xl bg-warn-bg px-4 py-3 text-[15px] font-bold text-warn shadow-[0_12px_32px_#1B231F1F]">
+            <p role="alert" className="rounded-2xl bg-warn-bg px-4 py-3 text-[15px] font-bold text-warn shadow-popover">
               Det gick inte att söka just nu. Kontrollera anslutningen och försök igen.
             </p>
           )}

@@ -13,6 +13,7 @@ import { embeddedData } from '../kommun/embedded'
 import { ErrorState } from '../result/ResultStates'
 import { SourceMessages } from '../result/SourceMessages'
 import { AddressSearch } from '../search/AddressSearch'
+import { subscribeToday } from '../hooks/useToday'
 
 export function KommunRoute() {
   const { slug = '' } = useParams()
@@ -75,14 +76,12 @@ function KommunSearch({ page }: { page: KommunPageData }) {
   )
 }
 
-const noSubscription = () => () => {}
-
 /**
  * Meddelanden från kommunens källor. Sidan förrenderas vid bygget, så rutan ritas först i webbläsaren
  * med dagens datum. Annars kunde ett utgånget meddelande ligga kvar i HTML:en till nästa deploy.
  */
 function KommunMessages({ code }: { code: string }) {
-  const today = useSyncExternalStore(noSubscription, () => todayInStockholm(), () => undefined)
+  const today = useSyncExternalStore(subscribeToday, () => todayInStockholm(), () => undefined)
   if (!today) return null
   return SOURCES.filter((s) => s.kommuner.some((k) => k.code === code)).map((s) => (
     <SourceMessages key={s.id} messages={activeMessages(s.messages, today)} sourceName={s.name} />

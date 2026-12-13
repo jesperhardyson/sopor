@@ -100,6 +100,15 @@ describe('vercel.json', () => {
     }
   })
 
+  it('håller kalenderfiler och adressvar borta från sökmotorerna, eftersom de innehåller adressen', () => {
+    const noindex = (p: string) =>
+      config.headers.some((h) => new RegExp(`^${h.source}$`).test(p) && h.headers?.some((x) => x.key === 'X-Robots-Tag' && x.value === 'noindex'))
+    expect(noindex('/ics/uppsala/storgatan-2_uppsala-4004688.ics')).toBe(true)
+    expect(noindex('/ics/uppsala/morgon/storgatan-2_uppsala-4004688.ics')).toBe(true)
+    expect(noindex('/api/v1/adress/uppsala/storgatan-2_uppsala-4004688')).toBe(true)
+    expect(noindex('/api/v1/docs')).toBe(false)
+  })
+
   it('skickar kalenderfiler med vald påminnelsetid till api/ics', () => {
     const rewrite = config.rewrites.find((r) => r.source === '/ics/:source/:reminder/:file')
     expect(rewrite?.destination).toBe('/api/ics?source=:source&reminder=:reminder&file=:file')

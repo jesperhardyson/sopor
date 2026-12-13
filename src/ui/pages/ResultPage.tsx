@@ -2,7 +2,7 @@ import { ArrowLeft, Bookmark, CalendarPlus, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { streetAndLocality } from '@/domain/address'
-import { formatLong, todayInStockholm } from '@/domain/dates'
+import { formatLong } from '@/domain/dates'
 import { activeMessages } from '@/domain/messages'
 import { nextPickup, scheduleEnd, upcoming } from '@/domain/schedule'
 import type { Address } from '@/domain/types'
@@ -28,6 +28,7 @@ import { SaveSheet } from '../sheets/SaveSheet'
 import { NotFound } from '../search/NotFound'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { SourceMessages } from '../result/SourceMessages'
+import { useToday } from '../hooks/useToday'
 
 const dot = "inline-flex items-center before:inline-block before:w-5 before:shrink-0 before:text-center before:content-['·']"
 const page = 'mx-auto flex w-full max-w-[920px] flex-col gap-5 px-5 pt-1 pb-8 md:px-8 md:pt-4 lg:gap-7 lg:px-0 lg:pb-20'
@@ -84,7 +85,9 @@ export function ResultRoute({ today }: { today?: string }) {
   return <ResultPage key={`${sourceId}/${addressId}`} today={today} />
 }
 
-export function ResultPage({ today = todayInStockholm() }: { today?: string }) {
+export function ResultPage({ today: fixedToday }: { today?: string }) {
+  const liveToday = useToday()
+  const today = fixedToday ?? liveToday
   const { sourceId = '', addressId = '' } = useParams()
   const source = getSource(sourceId)
   const [state, retry, attempt] = useSchedule(sourceId, addressId)

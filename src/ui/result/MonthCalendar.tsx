@@ -174,7 +174,7 @@ function DayCard({ event, holiday, column }: { event: PickupEvent; holiday?: str
     <span
       aria-hidden
       className={cn(
-        'pointer-events-none absolute bottom-full z-10 mb-2 hidden w-max max-w-[260px] flex-col gap-2 rounded-2xl border border-border bg-surface-2 p-3 text-left shadow-[0_12px_32px_#1B231F1F]',
+        'pointer-events-none absolute bottom-full z-10 mb-2 hidden w-max max-w-[260px] flex-col gap-2 rounded-2xl border border-border bg-surface-2 p-3 text-left shadow-popover',
         'group-hover:flex group-has-focus-visible:flex',
         // Kanterna i veckan: lägg kortet inåt så att det inte sticker ut ur kalendern.
         column < 2 ? 'left-0' : column > 4 ? 'right-0' : 'left-1/2 -translate-x-1/2',

@@ -83,6 +83,14 @@ describe('AddressSearch', () => {
     expect(within(options[0]).getByText('Avesta kommun')).toBeInTheDocument()
   })
 
+  it('berättar för skärmläsare hur många träffar listan har', async () => {
+    await userEvent.type(setup(), 'storg')
+    await screen.findAllByRole('option')
+    expect(screen.getByText('3 träffar')).toHaveAttribute('aria-live', 'polite')
+    await userEvent.type(screen.getByRole('combobox'), 'atan 21')
+    expect(await screen.findByText('1 träff')).toBeInTheDocument()
+  })
+
   it('avbryter sökningen och rensar när man klickar utanför', async () => {
     const input = setup()
     await userEvent.type(input, 'storg')
@@ -352,6 +360,36 @@ describe('AddressSearch', () => {
     expect(await screen.findByText('Resultat avesta/krylbo-storgatan-12b')).toBeInTheDocument()
   })
 
+  it('öppnar inte ett sent svar på Enter när man hunnit skriva vidare', async () => {
+    let answer: (r: SearchResult) => void = () => {}
+    render(
+      <MemoryRouter>
+        <Routes>
+          <Route
+            index
+            element={
+              <AddressSearch
+                search={(q, _signal, _partial, opts) =>
+                  opts?.submitted
+                    ? new Promise<SearchResult>((resolve) => (answer = resolve))
+                    : Promise.resolve({ addresses: searchAddresses(q, ADDRESSES, 12), failed: [], areaPickers: [] })}
+                suggest={async (q) => suggest(q, ADDRESSES)}
+                missing={async () => []}
+              />
+            }
+          />
+          <Route path=":sourceId/:addressId" element={<Result />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+    const input = screen.getByRole('combobox')
+    await userEvent.type(input, 'storgatan 12{Enter}')
+    await userEvent.clear(input)
+    await userEvent.type(input, 'bergs')
+    await act(async () => answer({ addresses: [ADDRESSES[1]], failed: [], areaPickers: [] }))
+    expect(screen.queryByText(/Resultat/)).toBeNull()
+  })
+
   describe('Enter när svaret inte är entydigt', () => {
     const horn = (nr: string, locality: string): Address => ({ id: `${locality}-${nr}`, street: `Hornsgatan ${nr}`, locality, sourceId: locality, kommun: `${locality} kommun` })
 
@@ -559,7 +597,7 @@ describe('AddressSearch', () => {
       </MemoryRouter>,
     )
     await userEvent.type(screen.getByRole('combobox'), 'Okändgatan{Enter}')
-    expect(search).toHaveBeenCalledWith('Okändgatan', undefined, undefined, { submitted: true })
+    expect(search).toHaveBeenCalledWith('Okändgatan', expect.any(AbortSignal), undefined, { submitted: true })
   })
 
   it('visar särskiljaren när flera träffar har samma adress', async () => {

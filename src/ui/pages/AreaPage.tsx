@@ -4,7 +4,6 @@ import { Link, useLocation, useParams } from 'react-router'
 import { areaNote } from '@/domain/area-changes'
 import { kommunInText } from '@/domain/kommun'
 import { searchAddresses } from '@/domain/search'
-import { todayInStockholm } from '@/domain/dates'
 import { activeMessages } from '@/domain/messages'
 import type { Address, Area } from '@/domain/types'
 import { moveChoices, rememberChoice, replaceSaved } from '@/lib/storage'
@@ -16,6 +15,7 @@ import { usePageTitle } from '../hooks/usePageTitle'
 import { ErrorState, UnsupportedState } from '../result/ResultStates'
 import { AreaFinderSheet } from '../sheets/AreaFinderSheet'
 import { SourceMessages } from '../result/SourceMessages'
+import { useToday } from '../hooks/useToday'
 
 const page = 'mx-auto flex w-full max-w-[920px] flex-col gap-5 px-5 pt-1 pb-8 md:px-8 md:pt-4 lg:gap-7 lg:px-0 lg:pb-20'
 
@@ -52,7 +52,9 @@ export function AreaRoute({ today }: { today?: string }) {
   return <AreaPage key={sourceId} today={today} />
 }
 
-export function AreaPage({ today = todayInStockholm() }: { today?: string }) {
+export function AreaPage({ today: fixedToday }: { today?: string }) {
+  const liveToday = useToday()
+  const today = fixedToday ?? liveToday
   const { sourceId = '' } = useParams()
   const source = getSource(sourceId)
   const supported = source?.selection === 'area'
