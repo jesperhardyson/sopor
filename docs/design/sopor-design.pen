@@ -135412,16 +135412,6 @@
                               "fontWeight": "700"
                             }
                           ]
-                        },
-                        {
-                          "type": "text",
-                          "id": "Jlh2O",
-                          "name": "Länk Så går det till",
-                          "fill": "$brand-text",
-                          "content": "Så går det till →",
-                          "fontFamily": "$font-ui",
-                          "fontSize": 15,
-                          "fontWeight": "700"
                         }
                       ]
                     }
@@ -135765,16 +135755,6 @@
                           "fontWeight": "700"
                         }
                       ]
-                    },
-                    {
-                      "type": "text",
-                      "id": "zzhSp",
-                      "name": "Länk Så går det till",
-                      "fill": "$brand-text",
-                      "content": "Så går det till →",
-                      "fontFamily": "$font-ui",
-                      "fontSize": 15,
-                      "fontWeight": "700"
                     }
                   ]
                 }
