@@ -176,10 +176,18 @@ describe('runChecks', () => {
     const fetchFn = vi.fn() as unknown as typeof fetch
     const results = await runChecks([{ ...edp('fil'), config: { system: 'static' } }], '2026-11-02', {
       fetchFn,
-      readValidTo: () => ['2027-01-10'],
+      readValidTo: () => ['2027-06-30'],
     })
     expect(results[0].state).toBe('fungerar')
     expect(fetchFn).not.toHaveBeenCalled()
+  })
+
+  it('skriver kommunen efter namnet när flera källor heter likadant, så att ärendena går att skilja åt', async () => {
+    const dvaa = (id: string, kommun: string): Source => ({ ...edp(id), name: 'Dala Vatten och Avfall', kommuner: [{ code: '1', name: kommun }], config: { system: 'static' } })
+    const results = await runChecks([dvaa('dvaa-gagnef', 'Gagnefs kommun'), dvaa('dvaa-leksand', 'Leksands kommun'), { ...edp('fil'), config: { system: 'static' } }], '2026-11-02', {
+      readValidTo: () => ['2027-06-30'],
+    })
+    expect(results.map((r) => r.name)).toEqual(['Dala Vatten och Avfall (Gagnefs kommun)', 'Dala Vatten och Avfall (Leksands kommun)', 'Källa fil'])
   })
 })
 

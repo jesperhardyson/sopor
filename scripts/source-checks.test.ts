@@ -19,6 +19,7 @@ import { clearVomCache, vomAddressId } from '../src/server/vom.js'
 
 const MIVA_URL = 'https://miva.se/kundservice/sjalvservice/sophamtning/nar-kommer-sopbilen'
 const MIVA_APP = '12.5e486747177feaef88f29850'
+import { addDays } from '../src/domain/dates'
 import { checkAppbolagetSource, checkBorlangeSource, checkEdpSource, checkMsvaSource, checkNsrSource, checkRoslagsvattenSource, checkTelgeSource, checkVakinSource, checkFetchPlannerSource, checkVomSource, checkSrvSource, checkUddevallaSource, checkSvoaSource, checkVasydSource, checkStaticSource, checkViaSite, unreachableFromHere } from './source-checks'
 
 const json = (body: unknown) =>
@@ -192,12 +193,18 @@ describe('checkViaSite', () => {
 describe('checkStaticSource', () => {
   const staticSource: Source = { ...source, config: { system: 'static' } }
 
-  it('säger till när schemat tar slut inom 60 dagar', () => {
+  it('säger till när schemat snart tar slut', () => {
     expect(checkStaticSource(staticSource, ['2026-12-31'], today)).toMatchObject({ state: 'schemat-tar-slut' })
   })
 
+  // Nästa års schema läggs in för hand, och kommunerna publicerar ofta sent: fyra månaders förvarning.
+  it('säger till redan 120 dagar innan schemat tar slut', () => {
+    expect(checkStaticSource(staticSource, [addDays(today, 119)], today)).toMatchObject({ state: 'schemat-tar-slut', error: `Schemat gäller till ${addDays(today, 119)}` })
+    expect(checkStaticSource(staticSource, [addDays(today, 120)], today)).toMatchObject({ state: 'fungerar' })
+  })
+
   it('fungerar när schemat räcker längre, och räknar det senaste året', () => {
-    expect(checkStaticSource(staticSource, ['2026-12-31', '2027-01-10'], today)).toMatchObject({ state: 'fungerar' })
+    expect(checkStaticSource(staticSource, ['2026-12-31', '2027-06-30'], today)).toMatchObject({ state: 'fungerar' })
   })
 
   it('säger till när det inte finns någon datafil', () => {

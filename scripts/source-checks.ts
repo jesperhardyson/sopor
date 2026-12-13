@@ -42,6 +42,8 @@ export const SITE_URL = 'https://sopor.hardyson.se'
 const TIMEOUT_MS = 10000
 /** Så långt fram som tömningar och statiska scheman ska räcka. */
 const HORIZON_DAYS = 60
+/** Handlagda scheman: nästa år läggs in för hand och publiceras ofta sent, så förvarningen är längre. */
+const STATIC_HORIZON_DAYS = 120
 
 /**
  * Ingen kontakt, 5xx och spärrar (403, 408, 429) är avbrott; kommunernas sajter stoppar ibland anrop
@@ -515,7 +517,7 @@ export async function checkViaSite(
 /** Statiska källor anropar ingenting; det som kan gå fel är att datafilerna tar slut. */
 export function checkStaticSource(source: Source, validTo: string[], today: string): SourceResult {
   const last = [...validTo].sort().at(-1)
-  const ending = !last || last < addDays(today, HORIZON_DAYS)
+  const ending = !last || last < addDays(today, STATIC_HORIZON_DAYS)
   return {
     sourceId: source.id,
     name: source.name,

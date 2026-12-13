@@ -21,3 +21,18 @@ describe('arbetsflödena', () => {
     else expect(jobs).not.toContain('test')
   })
 })
+
+// En tagg kan flyttas till annan kod. Låsta SHA:er med versionen som kommentar kan Dependabot ändå uppdatera.
+// hacs och hassfest följer sina grenar, som deras utvecklare rekommenderar, och körs bara utan secrets.
+const FOLLOWS_BRANCH = ['hacs/action@main', 'home-assistant/actions/hassfest@master']
+
+describe('actions', () => {
+  it.each(files)('%s låser actions till en commit-SHA', (file) => {
+    const uses = [...fs.readFileSync(path.join(dir, file), 'utf8').matchAll(/uses:\s*(\S+)(.*)$/gm)]
+    for (const [, ref, comment] of uses) {
+      if (FOLLOWS_BRANCH.includes(ref)) continue
+      expect(ref, ref).toMatch(/@[0-9a-f]{40}$/)
+      expect(comment, ref).toMatch(/# v\d+\.\d+\.\d+/)
+    }
+  })
+})

@@ -128,7 +128,9 @@ export async function runChecks(
     await new Promise((resolve) => setTimeout(resolve, delay))
     for (const i of retry) results[i] = await checkOne(sources[i], today, probes, fetchFn, readValidTo)
   }
-  return results
+  // Källor med samma namn (Dala Vatten och Avfall, en per kommun) får kommunen efter namnet i ärendena.
+  const shared = (name: string) => sources.filter((s) => s.name === name).length > 1
+  return results.map((r, i) => (shared(r.name) ? { ...r, name: `${r.name} (${sources[i].kommuner.map((k) => k.name).join(', ')})` } : r))
 }
 
 /** En Markdown-tabell för jobbets logg och sammanfattning. */

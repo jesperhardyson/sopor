@@ -39,7 +39,7 @@ För varje källa som syns på sajten (`SOURCES`, alltså inte `hidden`):
 
 En källa kan ha "Okända avfallstyper" samtidigt som den fungerar. De övriga lägena utesluter varandra.
 
-Statiska källor anropar ingenting. För dem kontrolleras bara att datafilerna räcker: om det senaste årets `validTo` är mindre än 60 dagar bort blir läget **Schemat tar slut** (etikett `källa`). I dag är den enda statiska källan dold, så kontrollen gör ingenting förrän en statisk källa syns på sajten.
+Statiska källor anropar ingenting. För dem kontrolleras bara att datafilerna räcker: om det senaste årets `validTo` är mindre än 120 dagar bort blir läget **Schemat tar slut** (etikett `källa`). Förvarningen är längre än för live-källorna, eftersom nästa års schema läggs in för hand och kommunerna ofta publicerar det sent.
 
 ### Kontrolladress
 
