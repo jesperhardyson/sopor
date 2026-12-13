@@ -19,7 +19,7 @@ import { plannerFind, plannerSchedule, plannerTrips, type PlannerApp } from './f
 import { vakinFind, vakinPickups, vakinSchedule } from './vakin.js'
 import { vasydSchedule, vasydSearch } from './vasyd.js'
 import { queryFromSvoaId, sameSvoaAddress, SVOA_LIMIT, svoaSchedule, svoaSearch, type SvoaAddress } from './svoa.js'
-import { searchCandidates, toAddress, withDetails, type HandlerOptions } from './handlers.js'
+import { EDP_LIMIT, searchCandidates, toAddress, withDetails, type HandlerOptions } from './handlers.js'
 import { loadServerPlaces, siteJson } from './site.js'
 
 export type Lookup =
@@ -61,12 +61,17 @@ async function lookupEdp(source: Source, baseUrl: string, id: string, origin: st
   const parsed = queryFromAddressId(id)
   if (!parsed) return { status: 404 }
   let found: [EdpBuilding, string | undefined] | undefined
+  let broadest = 0
   for (const q of searchCandidates(parsed.query)) {
     const hits = withDetails(await edpSearch(baseUrl, q, opts.fetchFn, opts.timeoutMs ?? 3000))
     found = hits.find(([b]) => b.buildingId === parsed.buildingId)
     if (found) break
+    broadest = hits.length
   }
-  if (!found) return { status: 404 }
+  // 404 byter ut kalenderprenumerationen mot en uppmaning att söka igen. Det får bara ske när
+  // källan svarat fullständigt på gatunamnet utan byggnaden. Ett tomt svar kan vara en störning,
+  // och ett fullt svar (EDP_LIMIT träffar) kan vara avkortat.
+  if (!found) return { status: broadest > 0 && broadest < EDP_LIMIT ? 404 : 502 }
   const [building, detail] = found
   const schedule = await edpSchedule(baseUrl, building.raw, opts.fetchFn, opts.now, opts.timeoutMs ?? 5000)
   const places = opts.places ?? (needsPlaces(source) ? await loadServerPlaces(origin, opts.fetchFn) : undefined)

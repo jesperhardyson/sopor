@@ -8,6 +8,11 @@ import type { Address, PickupEvent, Schedule } from './types.js'
 export const DISCLAIMER = 'Inofficiell tjänst. Vid avvikelser gäller kommunens information.'
 export const ESTIMATE_NOTE = 'Beräknat datum – helgdagar kan flytta tömningen. Kolla kommunens besked.'
 
+/** UID får aldrig innehålla kontrolltecken: en radbrytning där skulle bli en egen rad i filen. */
+function uidPart(value: string): string {
+  return value.replace(/\p{Cc}/gu, '')
+}
+
 function escapeText(value: string): string {
   return value.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n')
 }
@@ -90,7 +95,7 @@ export function buildIcs(input: {
       .join('\n')
     lines.push(
       'BEGIN:VEVENT',
-      `UID:${address.id}-${event.date}@${host}`,
+      `UID:${uidPart(address.id)}-${event.date}@${host}`,
       `DTSTAMP:${eventStamp}`,
       `DTSTART;VALUE=DATE:${compact(event.date)}`,
       `DTEND;VALUE=DATE:${compact(addDays(event.date, 1))}`,
@@ -112,7 +117,7 @@ export function buildIcs(input: {
     // Ingen påminnelse: händelsen är ett besked, inte en tömning. UID:t kan inte krocka, eftersom schemat slutar dagen före.
     lines.push(
       'BEGIN:VEVENT',
-      `UID:${address.id}-${chooseAgain.date}@${host}`,
+      `UID:${uidPart(address.id)}-${chooseAgain.date}@${host}`,
       `DTSTAMP:${compact(schedule.updatedAt)}T000000Z`,
       `DTSTART;VALUE=DATE:${compact(chooseAgain.date)}`,
       `DTEND;VALUE=DATE:${compact(addDays(chooseAgain.date, 1))}`,
@@ -143,7 +148,7 @@ export function buildNoticeIcs(input: { addressId: string; today: string; host?:
     'REFRESH-INTERVAL;VALUE=DURATION:P1D',
     'X-PUBLISHED-TTL:P1D',
     'BEGIN:VEVENT',
-    `UID:${addressId}-saknas@${host}`,
+    `UID:${uidPart(addressId)}-saknas@${host}`,
     `DTSTAMP:${compact(today)}T000000Z`,
     `DTSTART;VALUE=DATE:${compact(today)}`,
     `DTEND;VALUE=DATE:${compact(addDays(today, 1))}`,

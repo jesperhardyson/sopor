@@ -75,10 +75,24 @@ describe('lookupAddress', () => {
     expect(dates).toEqual([...dates].sort())
   })
 
-  it('ger 404 för okänt EDP-id och 502 när källan inte svarar', async () => {
+  it('ger 404 för okänt EDP-id bara när källan svarat fullständigt på gatan', async () => {
+    const answer = (buildings: string[]) =>
+      ({ ...opts, fetchFn: (async () => json({ Succeeded: true, Buildings: buildings })) as unknown as typeof fetch })
+    expect(await lookupAddress(uppsala, 'storgatan-2_uppsala-1', 'https://x', answer(['Storgatan 2, Uppsala (4004688)']))).toEqual({ status: 404 })
+    // Tomt svar kan vara en störning, och tio träffar (EDP:s gräns) kan vara avkortat
+    expect(await lookupAddress(uppsala, 'storgatan-2_uppsala-1', 'https://x', answer([]))).toEqual({ status: 502 })
+    expect(await lookupAddress(uppsala, 'storgatan-2_uppsala-1', 'https://x', { ...opts, fetchFn: edpFetch })).toEqual({ status: 502 })
+  })
+
+  it('ger 502 när EDP säger att sökningen misslyckades', async () => {
     const err = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const o = { ...opts, fetchFn: edpFetch }
-    expect(await lookupAddress(uppsala, 'storgatan-2_uppsala-1', 'https://x', o)).toEqual({ status: 404 })
+    const failed = (async () => json({ Succeeded: false })) as unknown as typeof fetch
+    expect(await lookupAddress(uppsala, 'storgatan-2_uppsala-4004688', 'https://x', { ...opts, fetchFn: failed })).toEqual({ status: 502 })
+    expect(err).toHaveBeenCalledTimes(1)
+  })
+
+  it('ger 502 när källan inte svarar', async () => {
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {})
     const down = (async () => new Response('', { status: 500 })) as unknown as typeof fetch
     expect(await lookupAddress(uppsala, 'storgatan-2_uppsala-4004688', 'https://x', { ...opts, fetchFn: down })).toEqual({ status: 502 })
     expect(err).toHaveBeenCalledTimes(1)

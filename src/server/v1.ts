@@ -13,7 +13,7 @@ import { namesSource, pickLiveSources, shardKey, sourcesAtPlace, splitPlace, str
 import type { PlaceLookup } from '../data/sweden-places.js'
 import type { AddressIndexFile, AreasIndexFile } from '../data/static-format.js'
 import { areaNoticeText, isLive, needsPlaces, SOURCES, type Source, type SourceContact } from '../sources/index.js'
-import { CACHE_PARTIAL, CACHE_SEARCH, decodeId, searchLiveSource, type HandlerOptions } from './handlers.js'
+import { CACHE_PARTIAL, CACHE_SEARCH, queryError, readId, searchLiveSource, type HandlerOptions } from './handlers.js'
 import { lookupAddress } from './lookup.js'
 import { loadServerPlaces, siteJson } from './site.js'
 
@@ -103,8 +103,8 @@ export const handleV1Address: V1Handler = async (request, opts = {}) => {
   const url = new URL(request.url)
   const sourceId = url.searchParams.get('source')
   const raw = url.searchParams.get('id')
-  const id = raw && decodeId(raw)
-  if (!sourceId || !id) return v1Error(400, 'bad_request', 'Källa och adress-id krävs')
+  const id = raw && readId(raw)
+  if (!sourceId || !id) return v1Error(400, 'bad_request', 'Källa och ett giltigt adress-id krävs')
   const source = visibleSources(opts).find((s) => s.id === sourceId)
   if (!source) return v1Error(404, 'not_found', 'Källan finns inte')
 
@@ -240,7 +240,8 @@ function withDeadline<T>(work: Promise<T>, ms: number | undefined): Promise<T> {
 export const handleV1Search: V1Handler = async (request, opts = {}) => {
   const url = new URL(request.url)
   const q = url.searchParams.get('q') ?? ''
-  if (normalize(q).length < 3) return v1Error(400, 'bad_request', 'Minst tre tecken')
+  const error = queryError(q)
+  if (error) return v1Error(400, 'bad_request', error)
 
   const visible = visibleSources(opts)
   const kalla = url.searchParams.get('kalla')

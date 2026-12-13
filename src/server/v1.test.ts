@@ -108,11 +108,15 @@ const files: Record<string, unknown> = {
   },
 }
 
+/** Söker man på Nygatan svarar Uppsala med en kort lista, alltså fullständigt. */
+const nygatan = '{"Succeeded":true,"Buildings":["Nygatan 1, Uppsala (77)"]}'
+
 /** Uppsala svarar, Trög svarar aldrig, statiska filer finns på preview.test. */
 const fetchFn = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
   const url = new URL(String(input))
   if (url.host === 'uppsala.test') {
-    return url.pathname.endsWith('SearchAdress') ? json(fixture('uppsala-search.json')) : json(fixture('uppsala-schedule.json'))
+    if (!url.pathname.endsWith('SearchAdress')) return json(fixture('uppsala-schedule.json'))
+    return json(/nygatan/i.test(String(init?.body)) ? nygatan : fixture('uppsala-search.json'))
   }
   if (url.host === 'preview.test') return files[url.pathname] ? json(files[url.pathname]) : new Response('', { status: 404 })
   return new Promise<Response>((_, reject) => init?.signal?.addEventListener('abort', () => reject(new Error('timeout'))))
@@ -240,12 +244,18 @@ describe('handleV1Address', () => {
   })
 
   it('ger 404 för okänd källa, dold källa och okänt id', async () => {
-    for (const q of ['source=finns-inte&id=a-1', 'source=dold&id=a_b-1', 'source=uppsala&id=storgatan-2_uppsala-999']) {
+    for (const q of ['source=finns-inte&id=a-1', 'source=dold&id=a_b-1', 'source=uppsala&id=nygatan-9_uppsala-123']) {
       const res = await address(q)
       expect(res.status).toBe(404)
       expect(res.headers.get('Cache-Control')).toBe('public, s-maxage=60')
       expect(await res.json()).toEqual({ apiVersion: '1', error: { code: 'not_found', message: expect.any(String) } })
     }
+  })
+
+  it('ger 400 för id med kontrolltecken', async () => {
+    const res = await address('source=uppsala&id=x%250D%250Ay')
+    expect(res.status).toBe(400)
+    expect((await res.json()).error.code).toBe('bad_request')
   })
 
   it('ger 400 när id saknas', async () => {
@@ -514,6 +524,14 @@ describe('handleV1Search', () => {
   const search = (query: string, o: HandlerOptions = opts) => v1(handleV1Search)(get(`/api/v1/sok?${query}`), o)
   const q = (text: string, extra = '') => `q=${encodeURIComponent(text)}${extra}`
   const hosts = () => calls.mock.calls.map(([input]) => new URL(String(input)).host)
+
+  it('ger 400 för en orimligt lång fråga utan att fråga källorna', async () => {
+    calls.mockClear()
+    const res = await search(q(`Storgatan 2 ${'a'.repeat(100)}`))
+    expect(res.status).toBe(400)
+    expect((await res.json()).error.code).toBe('bad_request')
+    expect(hosts()).toEqual([])
+  })
 
   it('frågar bara källan som gatuindexet pekar ut och ger v1-adresser', async () => {
     calls.mockClear()

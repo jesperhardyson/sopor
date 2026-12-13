@@ -98,11 +98,11 @@ Förkortat svar:
 }
 ```
 
-Id:t får skickas procentkodat. Okänd källa eller adress ger `404 not_found`.
+Id:t får skickas procentkodat. Ett id med kontrolltecken eller över 256 tecken ger `400 bad_request`. Okänd källa eller adress ger `404 not_found`. Hittar en live-källa inte adressen men kan svaret vara ofullständigt blir det `502 source_unavailable`, så att du behåller det senaste svaret.
 
 ### `GET /api/v1/sok?q=…&kalla=…`
 
-Adresssökning, se [Kom igång](#alternativ-2-sök-med-api). Högst tio träffar per källa. Ort eller kommun får stå efter gatan (`storgatan 2 uppsala` eller `storgatan 2, uppsala`): källorna söker då på gatan och träffarna filtreras på början av orten eller kommunen.
+Adresssökning, se [Kom igång](#alternativ-2-sök-med-api). Frågan har minst tre och högst 100 tecken. Högst tio träffar per källa. Ort eller kommun får stå efter gatan (`storgatan 2 uppsala` eller `storgatan 2, uppsala`): källorna söker då på gatan och träffarna filtreras på början av orten eller kommunen.
 
 Den bästa träffen står först: exakt gata och husnummer före nummer som bara börjar likadant, och exakt ort före ort som börjar likadant. Nämner frågan en plats frågas bara källorna som täcker den, och svarar de utan träffar frågas övriga källor. Utan plats och utan `kalla` väntar sökningen högst cirka 2 sekunder: källor som inte hunnit svara står i `failed`, och du kan fråga dem igen med `kalla`.
 

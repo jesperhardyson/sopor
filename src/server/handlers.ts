@@ -157,11 +157,26 @@ export function withDetails(buildings: EdpBuilding[]): [EdpBuilding, string | un
   return buildings.map((b) => [b, count.get(key(b))! > 1 ? `Byggnad ${b.buildingId}` : undefined])
 }
 
+/** Ingen adress är så här lång. Längre frågor skulle bara ge nya cachenycklar och fler anrop mot källorna. */
+const MAX_QUERY_LENGTH = 100
+
+/** Felet i sökfrågan, eller null om den duger. */
+export function queryError(q: string): string | null {
+  if (normalize(q).length < 3) return 'Minst tre tecken'
+  if (q.length > MAX_QUERY_LENGTH) return `Högst ${MAX_QUERY_LENGTH} tecken`
+  return null
+}
+
+/** Webben frågar en källa i taget. Taket skyddar källorna mot ett anrop som räknar upp alla. */
+const MAX_SEARCH_SOURCES = 10
+
 /** GET /api/sok?q=storgatan 1&sources=uppsala,vafab */
 export async function handleSearch(url: URL, opts: HandlerOptions = {}): Promise<Response> {
   const q = url.searchParams.get('q') ?? ''
-  if (normalize(q).length < 3) return json({ error: 'Minst tre tecken' }, 400)
-  const sources = liveSources((url.searchParams.get('sources') ?? '').split(','), opts.sources ?? SOURCES)
+  const error = queryError(q)
+  if (error) return json({ error }, 400)
+  const ids = [...new Set((url.searchParams.get('sources') ?? '').split(','))]
+  const sources = liveSources(ids, opts.sources ?? SOURCES).slice(0, MAX_SEARCH_SOURCES)
 
   const results = await Promise.allSettled(sources.map((s) => searchLiveSource(s, q, '', opts)))
   const failed = sources.filter((_, i) => results[i].status === 'rejected').map((s) => s.id)
@@ -185,7 +200,7 @@ export function searchCandidates(query: string): string[] {
  * Adress-id innehåller aldrig '%'. Finns en procentkod kvar efter URLSearchParams har en rewrite
  * kodat id:t en gång till, så det avkodas en gång till. En trasig kod lämnas orörd (ger 404).
  */
-export function decodeId(value: string): string {
+function decodeId(value: string): string {
   if (!/%[0-9A-Fa-f]{2}/.test(value)) return value
   try {
     return decodeURIComponent(value)
@@ -194,12 +209,26 @@ export function decodeId(value: string): string {
   }
 }
 
+/** Inget riktigt id är i närheten av så här långt. */
+const MAX_ID_LENGTH = 256
+
+/**
+ * Id:t från anropet, avkodat. null för ett tomt eller orimligt långt id, eller ett med kontrolltecken:
+ * id:t skrivs in i kalenderfilen, och en radbrytning där skulle lägga till egna rader.
+ */
+export function readId(value: string): string | null {
+  const id = decodeId(value)
+  return id && id.length <= MAX_ID_LENGTH && !/\p{Cc}/u.test(id) ? id : null
+}
+
 const lookup = (url: URL, opts: HandlerOptions, id: string) =>
   lookupAddress((opts.sources ?? SOURCES).find((s) => s.id === url.searchParams.get('source')), id, url.origin, opts)
 
 /** GET /api/schema?source=uppsala&id=storgatan-2_uppsala-4004688 */
 export async function handleSchedule(url: URL, opts: HandlerOptions = {}): Promise<Response> {
-  const r = await lookup(url, opts, url.searchParams.get('id') ?? '')
+  const id = readId(url.searchParams.get('id') ?? '')
+  if (!id) return json({ error: 'Adressen finns inte hos källan' }, 404, CACHE_PARTIAL)
+  const r = await lookup(url, opts, id)
   if (r.status === 404) return json({ error: 'Adressen finns inte hos källan' }, 404, CACHE_PARTIAL)
   if (r.status === 502) return json({ error: 'Källan svarar inte just nu' }, 502)
   return json({ address: r.address, schedule: r.schedule }, 200, CACHE_SCHEDULE)
@@ -210,7 +239,8 @@ export async function handleIcs(url: URL, opts: HandlerOptions = {}): Promise<Re
   const param = url.searchParams.get('reminder')
   const reminder = param === null ? DEFAULT_REMINDER : reminderFromLink(param)
   if (!reminder) return new Response('Hittades inte', { status: 404, headers: { 'Cache-Control': CACHE_PARTIAL } })
-  const id = decodeId((url.searchParams.get('file') ?? '').replace(/\.ics$/, ''))
+  const id = readId((url.searchParams.get('file') ?? '').replace(/\.ics$/, ''))
+  if (!id) return new Response('Hittades inte', { status: 404, headers: { 'Cache-Control': CACHE_PARTIAL } })
   const r = await lookup(url, opts, id)
   // Källan nere, eller ett tomt schema från en live-källa (se hasCalendarFile):
   // svara med fel så att kalenderappen behåller det den har i stället för att tömmas.

@@ -35,7 +35,8 @@
             "required": true,
             "description": "Adressens id från /api/v1/sok.",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 256
             },
             "example": "storgatan-2_uppsala-4004688"
           }
@@ -222,10 +223,11 @@
             "name": "q",
             "in": "query",
             "required": true,
-            "description": "Sökfras, minst tre tecken, t.ex. \"storgatan 2\". Ort eller kommun får stå efter gatan: \"storgatan 2 uppsala\". Områden kräver hela ord, utom när `kalla` anger källan: då räcker början av ett ord.",
+            "description": "Sökfras, minst tre och högst 100 tecken, t.ex. \"storgatan 2\". Ort eller kommun får stå efter gatan: \"storgatan 2 uppsala\". Områden kräver hela ord, utom när `kalla` anger källan: då räcker början av ett ord.",
             "schema": {
               "type": "string",
-              "minLength": 3
+              "minLength": 3,
+              "maxLength": 100
             },
             "example": "storgatan 2"
           },

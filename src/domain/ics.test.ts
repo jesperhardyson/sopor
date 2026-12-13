@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { buildIcs } from './ics'
+import { buildIcs, buildNoticeIcs } from './ics'
 import { REMINDER_IDS, type ReminderId } from './reminders'
 import type { Address, Schedule } from './types'
 
@@ -238,5 +238,13 @@ describe('buildIcs när orter har flyttat', () => {
 
   it('ändrar inget utan checkAreaFrom', () => {
     expect(buildIcs({ address, kommunName: 'Avesta kommun', schedule, checkAreaFrom: undefined })).toBe(ics())
+  })
+})
+
+describe('buildNoticeIcs', () => {
+  it('släpper aldrig igenom radbrytningar i UID', () => {
+    const text = buildNoticeIcs({ addressId: 'x\r\nSUMMARY:Falsk', today: '2026-10-30' })
+    expect(text).not.toMatch(/^SUMMARY:Falsk/m)
+    expect(text).toContain('UID:xSUMMARY:Falsk-saknas@')
   })
 })

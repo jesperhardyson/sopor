@@ -5,7 +5,7 @@ import { isValidDate, todayInStockholm } from '../domain/dates.js'
 import { sortFractions } from '../domain/fractions.js'
 import { expandWeekdays, weekRuleDates, type ExpandedPickup, type WeekRule } from '../domain/recurrence.js'
 import type { FractionId, PickupEvent, Schedule } from '../domain/types.js'
-import { fetchJson } from './http.js'
+import { fetchJson, SourceError } from './http.js'
 import { mapWasteType } from './fractions-map.js'
 
 export interface EdpBuilding {
@@ -99,6 +99,7 @@ export async function edpSearch(
     },
     { fetchFn, timeoutMs },
   )
+  if (res.Succeeded === false) throw new SourceError(`${new URL(baseUrl).hostname} kunde inte söka just nu`)
   return (res.Buildings ?? []).map(parseBuilding).filter((b): b is EdpBuilding => b !== null)
 }
 
