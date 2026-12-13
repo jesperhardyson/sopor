@@ -22,7 +22,7 @@ Kör `npm run lint && npm test && npm run build` innan du skickar en pull reques
 
 ## Prova med testdata
 
-Avesta har områdesval (`selection: 'area'`): Avesta Vatten publicerar schemat per område (trakt 1–10) men inte vilka adresser som hör till vilket. Datan är `data/avesta/2026/omraden.json` och `schedules.json`, och en `addresses.csv` finns inte. Schemat gäller till och med 10 januari 2027, och nästa års schema läggs in för hand när PDF:en finns.
+Avesta har områdesval (`selection: 'area'`): Avesta Vatten publicerar schemat per område (trakt 1–10) men inte vilka adresser som hör till vilket. Datan ligger per år i `data/avesta/<år>/` (`omraden.json` och `schedules.json`), och en `addresses.csv` finns inte. Schemat för 2027 gäller till och med 13 januari 2028, och nästa års schema läggs in för hand när PDF:en finns. Ändringar i områdesindelningen, som den nya traktindelningen 2027, står i `data/avesta/omradesandringar.json` och blir meddelanden på de berörda områdena (se [checklistan](kommuner/lagga-till-kommun.md#dataidomradesandringarjson)).
 
 Byggskriptet gör varje område till en rad i `addresses.json` (id `trakt-7`, namnet som `street`, tom ort, och `detail` och `searchTerms` som extra fält) och skriver `public/data/avesta/omraden.json` med förklaringen, hjälptexten och områdena. UI:t säger "område", aldrig "trakt". Formatet står i [checklistan](kommuner/lagga-till-kommun.md#områdesval-utan-adresser).
 
