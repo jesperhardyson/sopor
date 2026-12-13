@@ -9,7 +9,7 @@ import { expandEvery, expandWeekdays, weekRuleDates, type ExpandedPickup } from 
 import type { Schedule } from '../domain/types.js'
 import { edpAddressId, idHash, mergeSeries, queryFromAddressId, titleCase, weekdaysIn, type EdpBuilding, type PickupSeries } from './edp.js'
 import { mapWasteType } from './fractions-map.js'
-import { fetchHtml, SourceError } from './http.js'
+import { fetchHtml, readRows, SourceError } from './http.js'
 
 /** Sidan med appen och appens id i Sitevision. */
 export interface PlannerApp {
@@ -97,10 +97,12 @@ export async function plannerSearch(app: PlannerApp, q: string, fetchFn?: typeof
     return canBeFoundAgain(state.address) ? [{ building: building(state.address, state.city), address: state.address, city: state.city, frequencies: [], direct: true }] : []
   }
   const byAddress = new Map<string, PlannerAddress>()
-  for (const hit of state.hits as Record<string, unknown>[]) {
-    // Bara de här tre fälten läses. Resten av träffen är personuppgifter och följer inte med.
-    const { PickupAddress: address, PickupCity: city, ExternalId: frequency } = hit ?? {}
-    if (!isText(address) || !isText(city)) throw unknownFormat(app)
+  // Bara de här tre fälten läses. Resten av träffen är personuppgifter och följer inte med.
+  const hits = readRows(state.hits, (hit) => {
+    const { PickupAddress: address, PickupCity: city, ExternalId: frequency } = (hit ?? {}) as Record<string, unknown>
+    return isText(address) && isText(city) ? { address, city, frequency } : null
+  }, () => unknownFormat(app))
+  for (const { address, city, frequency } of hits) {
     if (!canBeFoundAgain(address)) continue
     const key = `${address}|${city.toUpperCase()}`
     const found = byAddress.get(key) ?? { building: building(address, city), address, city, frequencies: [] }

@@ -20,6 +20,7 @@ import { vakinFind, vakinPickups, vakinSchedule } from './vakin.js'
 import { vasydSchedule, vasydSearch } from './vasyd.js'
 import { queryFromSvoaId, sameSvoaAddress, SVOA_LIMIT, svoaSchedule, svoaSearch, type SvoaAddress } from './svoa.js'
 import { EDP_LIMIT, searchCandidates, toAddress, withDetails, type HandlerOptions } from './handlers.js'
+import { SourceError } from './http.js'
 import { loadServerPlaces, siteJson } from './site.js'
 
 export type Lookup =
@@ -27,7 +28,10 @@ export type Lookup =
   | { status: 404 }
   | { status: 502 }
 
-/** Schemat är sorterat på datum för båda källtyperna. */
+/**
+ * Schemat är sorterat på datum för båda källtyperna. Gick källan inte att nå försöker vi en gång till:
+ * kalenderappar hämtar sällan, och en enstaka timeout ska inte bli ett fel för prenumeranten.
+ */
 export async function lookupAddress(
   source: Source | undefined,
   id: string,
@@ -36,25 +40,34 @@ export async function lookupAddress(
 ): Promise<Lookup> {
   if (!source) return { status: 404 }
   try {
-    if (source.config.system === 'edp') return await lookupEdp(source, source.config.baseUrl, id, origin, opts)
-    if (source.config.system === 'svoa') return await lookupSvoa(source, id, opts)
-    if (source.config.system === 'vasyd') return await lookupVasyd(source, id, origin, opts)
-    if (source.config.system === 'nsr') return await lookupNsr(source, id, origin, opts)
-    if (source.config.system === 'srv') return await lookupSrv(source, id, origin, opts)
-    if (source.config.system === 'appbolaget') return await lookupAppbolaget(source, source.config.unit, id, opts)
-    if (source.config.system === 'uddevalla') return await lookupUddevalla(source, id, opts)
-    if (source.config.system === 'borlange') return await lookupBorlange(source, id, opts)
-    if (source.config.system === 'msva') return await lookupMsva(source, id, opts)
-    if (source.config.system === 'telge') return await lookupTelge(source, id, opts)
-    if (source.config.system === 'vakin') return await lookupVakin(source, id, origin, opts)
-    if (source.config.system === 'fetchplanner') return await lookupFetchPlanner(source, source.config, id, opts)
-    if (source.config.system === 'vom') return await lookupVom(source, source.config.resource, id, opts)
-    if (source.config.system === 'roslagsvatten') return await lookupRoslagsvatten(source, source.config.municipality, id, opts)
-    return await lookupStatic(source, id, origin, opts)
+    try {
+      return await lookupOnce(source, id, origin, opts)
+    } catch (e) {
+      if (!(e instanceof SourceError && e.transient)) throw e
+      return await lookupOnce(source, id, origin, opts)
+    }
   } catch (e) {
     console.error('Uppslagning av adress misslyckades', e)
     return { status: 502 }
   }
+}
+
+async function lookupOnce(source: Source, id: string, origin: string, opts: HandlerOptions): Promise<Lookup> {
+  if (source.config.system === 'edp') return await lookupEdp(source, source.config.baseUrl, id, origin, opts)
+  if (source.config.system === 'svoa') return await lookupSvoa(source, id, opts)
+  if (source.config.system === 'vasyd') return await lookupVasyd(source, id, origin, opts)
+  if (source.config.system === 'nsr') return await lookupNsr(source, id, origin, opts)
+  if (source.config.system === 'srv') return await lookupSrv(source, id, origin, opts)
+  if (source.config.system === 'appbolaget') return await lookupAppbolaget(source, source.config.unit, id, opts)
+  if (source.config.system === 'uddevalla') return await lookupUddevalla(source, id, opts)
+  if (source.config.system === 'borlange') return await lookupBorlange(source, id, opts)
+  if (source.config.system === 'msva') return await lookupMsva(source, id, opts)
+  if (source.config.system === 'telge') return await lookupTelge(source, id, opts)
+  if (source.config.system === 'vakin') return await lookupVakin(source, id, origin, opts)
+  if (source.config.system === 'fetchplanner') return await lookupFetchPlanner(source, source.config, id, opts)
+  if (source.config.system === 'vom') return await lookupVom(source, source.config.resource, id, opts)
+  if (source.config.system === 'roslagsvatten') return await lookupRoslagsvatten(source, source.config.municipality, id, opts)
+  return await lookupStatic(source, id, origin, opts)
 }
 
 async function lookupEdp(source: Source, baseUrl: string, id: string, origin: string, opts: HandlerOptions): Promise<Lookup> {

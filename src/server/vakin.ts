@@ -6,7 +6,7 @@ import { addDays, isValidDate } from '../domain/dates.js'
 import type { Schedule } from '../domain/types.js'
 import { edpAddressId, mergeSeries, queryFromAddressId, type EdpBuilding, type PickupSeries } from './edp.js'
 import { mapWasteType } from './fractions-map.js'
-import { fetchJson, SourceError } from './http.js'
+import { fetchJson, readRows, SourceError } from './http.js'
 
 export const VAKIN_URL = 'https://www.vakin.se/appresource/4.6252338c1a0c6bd088ed01f/12.6252338c1a0c6bd088ed033'
 
@@ -43,9 +43,11 @@ const searchable = (q: string) =>
 /** Andra tecken går inte att söka fram igen från ett id, och schemat kan ge fel för dem. */
 const canBeFoundAgain = (text: string) => /^[\p{L}\p{N}\s,-]+$/u.test(text)
 
-function toAddress(row: Record<string, unknown>): VakinAddress {
+/** null för en rad som inte har den form vi känner till. */
+function toAddress(item: unknown): VakinAddress | null {
+  const row = item as Record<string, unknown> | null
   const { zipCode, address, city } = (row?.value ?? {}) as Record<string, unknown>
-  if (!isText(row?.label) || !isText(address) || !isText(city) || !isText(zipCode) || !/^\d{5}$/.test(zipCode)) throw unknownFormat()
+  if (!isText(row?.label) || !isText(address) || !isText(city) || !isText(zipCode) || !/^\d{5}$/.test(zipCode)) return null
   const at = address.lastIndexOf(',')
   const clean = (t: string) => t.trim().replace(/\s+/g, ' ')
   const building = { raw: address, street: clean(at < 0 ? address : address.slice(0, at)), locality: at < 0 ? clean(city) : clean(address.slice(at + 1)), buildingId: zipCode }
@@ -57,7 +59,7 @@ export async function vakinSearch(q: string, fetchFn?: typeof fetch, timeoutMs =
   if (!query) return []
   const res = await fetchJson<{ data?: unknown }>(`${VAKIN_URL}/getAddresses?${new URLSearchParams({ pickupAddress: query })}`, {}, { fetchFn, timeoutMs })
   if (!Array.isArray(res?.data)) throw unknownFormat()
-  return (res.data as Record<string, unknown>[]).map(toAddress).filter((a) => canBeFoundAgain(a.params.address))
+  return readRows(res.data, toAddress, unknownFormat).filter((a) => canBeFoundAgain(a.params.address))
 }
 
 /** Adressen för ett adress-id. Postnumret i id:t måste stämma, för gatan kan finnas i flera orter. */

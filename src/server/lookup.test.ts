@@ -98,6 +98,33 @@ describe('lookupAddress', () => {
     expect(err).toHaveBeenCalledTimes(1)
   })
 
+  it('försöker en gång till när källan inte gick att nå', async () => {
+    let calls = 0
+    const flaky = (async (input: string | URL | Request) => {
+      calls++
+      if (calls === 1) throw new Error('The operation was aborted due to timeout')
+      return edpFetch(input)
+    }) as unknown as typeof fetch
+    const r = await lookupAddress(uppsala, 'storgatan-2_uppsala-4004688', 'https://x', { ...opts, fetchFn: flaky })
+    expect(r.status).toBe(200)
+  })
+
+  it('försöker en gång till efter 5xx, men inte fler gånger', async () => {
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const down = vi.fn(async () => new Response('', { status: 503 })) as unknown as typeof fetch
+    expect(await lookupAddress(uppsala, 'storgatan-2_uppsala-4004688', 'https://x', { ...opts, fetchFn: down })).toEqual({ status: 502 })
+    expect(down).toHaveBeenCalledTimes(2)
+    expect(err).toHaveBeenCalledTimes(1)
+  })
+
+  it('försöker inte igen när källan svarar med fel innehåll', async () => {
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const html = vi.fn(async () => new Response('<html/>', { headers: { 'Content-Type': 'text/html' } })) as unknown as typeof fetch
+    expect(await lookupAddress(uppsala, 'storgatan-2_uppsala-4004688', 'https://x', { ...opts, fetchFn: html })).toEqual({ status: 502 })
+    expect(html).toHaveBeenCalledTimes(1)
+    expect(err).toHaveBeenCalledTimes(1)
+  })
+
   it('slår upp en statisk adress och slår ihop delarna i datumordning', async () => {
     const r = await lookupAddress(avesta, 'storgatan-1', 'https://x', { ...opts, fetchFn: staticFetch })
     if (r.status !== 200) throw new Error(`status ${r.status}`)

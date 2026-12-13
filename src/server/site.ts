@@ -26,7 +26,7 @@ async function readSiteJson<T>(origin: string, path: string, fetchFn: typeof fet
   try {
     res = await fetchFn(url, { headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' }, signal: AbortSignal.timeout(timeoutMs) })
   } catch (error) {
-    throw new SourceError(`Ingen kontakt med ${path}: ${(error as Error).message}`)
+    throw new SourceError(`Ingen kontakt med ${path}: ${(error as Error).message}`, true)
   }
   if (res.status === 404) return null
   if (!res.ok) throw new SourceError(`${path} svarade ${res.status}`)

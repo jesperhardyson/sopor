@@ -84,6 +84,14 @@ describe('plannerSearch', () => {
     expect(found[0]).toMatchObject({ address: 'Nygatan 10', city: 'Bredbyn', frequencies: [] })
   })
 
+  it('hoppar över en träff utan adress och ger resten', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const hits = [{ PickupCity: 'BREDBYN' }, { PickupAddress: 'Nygatan 1', PickupCity: 'BREDBYN' }]
+    const found = await plannerSearch(MIVA, 'Nygatan', respond(page({ route: '/', hits })))
+    expect(found.map((a) => a.address)).toEqual(['Nygatan 1'])
+    expect(warn).toHaveBeenCalledTimes(1)
+  })
+
   it('kastar SourceError för en träff utan adress', async () => {
     await expect(plannerSearch(MIVA, 'Nygatan', respond(page({ route: '/', hits: [{ PickupCity: 'BREDBYN' }] })))).rejects.toThrow(SourceError)
   })

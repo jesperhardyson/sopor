@@ -7,7 +7,7 @@ import { weekRuleDates, type ExpandedPickup, type WeekRule } from '../domain/rec
 import type { FractionId, Schedule } from '../domain/types.js'
 import { encode, mergeSeries, queryFromAddressId } from './edp.js'
 import { mapWasteType } from './fractions-map.js'
-import { fetchJson, SourceError } from './http.js'
+import { fetchJson, readRows, SourceError } from './http.js'
 
 /** Adressökningen svarar med högst så här många adresser. */
 export const SVOA_LIMIT = 5
@@ -91,11 +91,10 @@ export function svoaStep(frequency: string): { every: WeekRule['every']; inMonth
 export async function svoaSearch(q: string, fetchFn?: typeof fetch, timeoutMs = 3000): Promise<SvoaAddress[]> {
   const res = await fetchJson<unknown>(`${SVOA_URL}/AutoCompleteMe?${new URLSearchParams({ query: q })}`, {}, { fetchFn, timeoutMs })
   if (!Array.isArray(res)) throw unknownFormat()
-  return res.map((r) => {
-    const a = typeof r?.value === 'string' ? parseSvoaAddress(r.value) : null
-    if (!a) throw unknownFormat()
-    return a
-  })
+  return readRows(res, (r) => {
+    const value = (r as { value?: unknown } | null)?.value
+    return typeof value === 'string' ? parseSvoaAddress(value) : null
+  }, unknownFormat)
 }
 
 interface Pickup {

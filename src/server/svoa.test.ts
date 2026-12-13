@@ -104,6 +104,13 @@ describe('svoaSearch', () => {
     expect(found.map((a) => a.raw)).toContain('Hjortronvägen 3, Bromma, 168 59')
   })
 
+  it('hoppar över en rad den inte förstår och ger resten', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const body = JSON.stringify([{ value: 'Hjortronvägen 3, Bromma, 168 59' }, { value: 'bara en gata' }])
+    expect((await svoaSearch('Hjortronvägen', fakeFetch(body))).map((a) => a.raw)).toEqual(['Hjortronvägen 3, Bromma, 168 59'])
+    expect(warn).toHaveBeenCalledTimes(1)
+  })
+
   it.each([['{"value":"x"}'], ['[{"data":"168 59"}]'], ['[{"value":"bara en gata"}]']])('kastar för okänd form: %s', async (body) => {
     await expect(svoaSearch('Hjortronvägen', fakeFetch(body))).rejects.toThrow(
       new SourceError('stockholmvattenochavfall.se svarade med ett okänt format'),

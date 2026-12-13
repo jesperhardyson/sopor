@@ -43,6 +43,13 @@ describe('vakinSearch', () => {
     expect(found.building).toMatchObject({ street: 'Strömbäck Kaj , FGK', locality: 'Umeå' })
   })
 
+  it('hoppar över en rad den inte förstår och ger resten', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const found = await vakinSearch('Gatan', respond({ data: [row('Gatan 1, Umeå', 'okänt'), row('Gatan 2, Umeå')] }))
+    expect(found.map((f) => f.building.street)).toEqual(['Gatan 2'])
+    expect(warn).toHaveBeenCalledTimes(1)
+  })
+
   it.each([[{}], [[]], [{ data: 'nej' }], [{ data: [{ label: 'Gatan 1, Umeå' }] }], [{ data: [row('Gatan 1, Umeå', 'okänt')] }]])('kastar SourceError vid okänd form: %j', async (body) => {
     await expect(vakinSearch('Gatan', respond(body))).rejects.toMatchObject({ name: 'SourceError' })
   })
