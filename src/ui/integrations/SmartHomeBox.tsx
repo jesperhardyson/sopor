@@ -1,9 +1,10 @@
-import { ArrowUpRight, Braces, HouseWifi } from 'lucide-react'
+import { ArrowUpRight, Bell, Braces } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { SITE } from '@/config'
 import type { Address } from '@/domain/types'
 import { apiUrl, defaultOrigin } from '@/lib/calendar-links'
 import { homeySearchText } from '@/lib/homey'
+import { mobilePlatform } from '@/lib/platform'
 import { getSource } from '@/sources'
 import { StatusBadge } from './StatusBadge'
 
@@ -53,8 +54,37 @@ function Row({ name, status, soon, href, action, actionLabel, children }: {
   )
 }
 
-/** Adressidans ruta om Homey och Home Assistant, med API-länken för utvecklare längst ner. */
-export function SmartHomeBox({ address, origin = defaultOrigin() }: { address: Address; origin?: string }) {
+/** Raderna för appen. En telefon ser bara sin egen app, och en dator ser båda. */
+function AppRows({ userAgent }: { userAgent?: string }) {
+  const platform = mobilePlatform(userAgent)
+  const ios = (
+    <Row name={platform ? 'Appen' : 'iPhone'} href={SITE.appStoreUrl} action="Hämta" actionLabel="Hämta Sophämtning i App Store">
+      <p className="text-[13px] text-text-2">Sophämtning för iPhone påminner dig och visar nästa tömning i en widget.</p>
+    </Row>
+  )
+  const android = (
+    <Row
+      name={platform ? 'Appen' : 'Android'}
+      status="Testversion"
+      href="/android"
+      action="Bli testare"
+      actionLabel="Bli testare i appen Sophämtning för Android"
+    >
+      <p className="text-[13px] text-text-2">Sophämtning för Android är i testning. Var med i två veckor, så når appen Google Play.</p>
+    </Row>
+  )
+  if (platform === 'ios') return ios
+  if (platform === 'android') return android
+  return (
+    <>
+      {ios}
+      {android}
+    </>
+  )
+}
+
+/** Adressidans ruta om påminnelser: appen, Homey och Home Assistant, med API-länken för utvecklare längst ner. */
+export function SmartHomeBox({ address, origin = defaultOrigin(), userAgent }: { address: Address; origin?: string; userAgent?: string }) {
   const byArea = getSource(address.sourceId)?.selection === 'area'
   const search = homeySearchText(address, byArea)
   const api = apiUrl(address, origin)
@@ -63,13 +93,14 @@ export function SmartHomeBox({ address, origin = defaultOrigin() }: { address: A
     <aside className="flex flex-col gap-3 rounded-[20px] border border-border bg-surface p-4">
       <div className="flex items-center gap-3.5">
         <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-surface-2 text-text">
-          <HouseWifi className="size-5" aria-hidden />
+          <Bell className="size-5" aria-hidden />
         </span>
         <div className="flex flex-col gap-[3px]">
-          <h2 className="text-base font-extrabold text-text">Integrationer</h2>
-          <p className="text-sm leading-[1.4] text-text-2">Få en påminnelse kvällen innan, i Homey eller Home Assistant.</p>
+          <h2 className="text-base font-extrabold text-text">Påminnelse</h2>
+          <p className="text-sm leading-[1.4] text-text-2">Få veta kvällen innan, i appen, i Homey eller i Home Assistant.</p>
         </div>
       </div>
+      <AppRows userAgent={userAgent} />
       <Row name="Homey" status="Testversion" href={SITE.homeyAppUrl} action="Installera" actionLabel="Installera Sophämtning i Homey">
         <p className="text-[13px] text-text-2">Sök på {byArea ? 'det här området' : 'den här adressen'} i appen Sophämtning:</p>
         <div className="flex items-center justify-between gap-2 rounded-[10px] bg-surface px-3 py-2">

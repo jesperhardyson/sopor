@@ -49,9 +49,9 @@ describe('SmartHomeBox för ett område', () => {
 describe('SmartHomeBox', () => {
   it('visar Homey och Home Assistant med länkar', () => {
     render(<SmartHomeBox address={address} />)
-    expect(screen.getByRole('heading', { name: 'Integrationer' })).toBeInTheDocument()
-    expect(screen.getByText('Få en påminnelse kvällen innan, i Homey eller Home Assistant.')).toBeInTheDocument()
-    expect(screen.getByText('Testversion')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Påminnelse' })).toBeInTheDocument()
+    // Homey och Android-appen är båda testversioner
+    expect(screen.getAllByText('Testversion')).toHaveLength(2)
     expect(screen.queryByText('Kommer snart')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Installera Sophämtning i Homey/ })).toHaveAttribute('href', 'https://homey.app/a/se.hardyson.sopor/test/')
     expect(screen.getByRole('link', { name: /Installera Sophämtning i Home Assistant/ })).toHaveAttribute(
@@ -76,5 +76,35 @@ describe('SmartHomeBox', () => {
     await user.click(screen.getByRole('button', { name: 'Kopiera API-länken' }))
     expect(await navigator.clipboard.readText()).toBe(apiUrl)
     expect(screen.getByRole('link', { name: /API-länk för utvecklare/ })).toHaveAttribute('href', apiUrl)
+  })
+})
+
+describe('SmartHomeBox och appen', () => {
+  const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) Mobile'
+  const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) Mobile'
+  const MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)'
+
+  it('heter Påminnelse', () => {
+    render(<SmartHomeBox address={address} userAgent={MAC} />)
+    expect(screen.getByRole('heading', { level: 2, name: 'Påminnelse' })).toBeInTheDocument()
+    expect(screen.getByText('Få veta kvällen innan, i appen, i Homey eller i Home Assistant.')).toBeInTheDocument()
+  })
+
+  it('visar bara Android-appen på en Android-telefon', () => {
+    render(<SmartHomeBox address={address} userAgent={ANDROID} />)
+    expect(screen.getByRole('link', { name: 'Bli testare i appen Sophämtning för Android' })).toHaveAttribute('href', '/android')
+    expect(screen.queryByRole('link', { name: /App Store/ })).not.toBeInTheDocument()
+  })
+
+  it('visar bara iPhone-appen på en iPhone', () => {
+    render(<SmartHomeBox address={address} userAgent={IPHONE} />)
+    expect(screen.getByRole('link', { name: 'Hämta Sophämtning i App Store' })).toHaveAttribute('href', 'https://apps.apple.com/se/app/id6831675033')
+    expect(screen.queryByRole('link', { name: /Android/ })).not.toBeInTheDocument()
+  })
+
+  it('visar båda apparna på datorn', () => {
+    render(<SmartHomeBox address={address} userAgent={MAC} />)
+    expect(screen.getByRole('link', { name: 'Hämta Sophämtning i App Store' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Bli testare i appen Sophämtning för Android' })).toBeInTheDocument()
   })
 })

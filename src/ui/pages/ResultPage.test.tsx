@@ -122,7 +122,7 @@ describe('ResultPage', () => {
   it('visar integrationerna med söktext för Homey och API-länken', async () => {
     renderAt('/uppsala/krylbo-storgatan-12b')
     await vi.waitFor(() => resolveSchedule!())
-    expect(await screen.findByRole('heading', { name: 'Integrationer' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Påminnelse' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Kopiera söktexten' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /API-länk för utvecklare/ })).toHaveAttribute(
       'href',

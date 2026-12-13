@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 import { SITE } from '@/config'
 import { StatusBadge } from './StatusBadge'
 
-interface Integration {
+export interface Integration {
   name: string
   icon: LucideIcon
   /** Utan märke när integrationen är släppt */
@@ -55,7 +55,8 @@ const INTEGRATIONS: Integration[] = [
   },
 ]
 
-function Card({ name, icon: Icon, status, soon, sub, text, points, link, more }: Integration) {
+/** Ett kort i samma stil för integrationer och appar. */
+export function IntegrationCard({ name, icon: Icon, status, soon, sub, text, points, link, more }: Integration) {
   const id = useId()
   const LinkIcon = link.icon
   return (
@@ -115,7 +116,7 @@ export function IntegrationCards({ row = false }: { row?: boolean }) {
   return (
     <div className={cn('grid w-full gap-3.5 md:gap-4', row ? 'lg:grid-cols-3' : 'md:grid-cols-2 md:[&>:last-child]:col-span-2')}>
       {INTEGRATIONS.map((integration) => (
-        <Card key={integration.name} {...integration} />
+        <IntegrationCard key={integration.name} {...integration} />
       ))}
     </div>
   )

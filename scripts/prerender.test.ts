@@ -159,7 +159,7 @@ describe('sitemapXml', () => {
   it('listar sajtens sidor och alla kommuner', () => {
     const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1])
     expect(urls).toEqual(
-      ['/', '/om', '/integritet', '/bidra', '/kommuner', '/kallor', '/kommuner/uppsala-kommun', '/kommuner/goteborgs-kommun'].map((p) => `https://sopor.hardyson.se${p}`),
+      ['/', '/om', '/integritet', '/bidra', '/android', '/kommuner', '/kallor', '/kommuner/uppsala-kommun', '/kommuner/goteborgs-kommun'].map((p) => `https://sopor.hardyson.se${p}`),
     )
   })
 

@@ -8,6 +8,7 @@ import { SavedList } from '../saved/SavedList'
 import { ContributeSection } from '../start/ContributeSection'
 import { ServicesSection } from '../start/ServicesSection'
 import { IntegrationsSection } from '../start/IntegrationsSection'
+import { AppsSection } from '../start/AppsSection'
 import { AddressSearch } from '../search/AddressSearch'
 import { usePageTitle } from '../hooks/usePageTitle'
 
@@ -97,6 +98,7 @@ export function StartPage() {
     </div>
     <div data-testid="infoband" className="mt-12 border-t border-border bg-surface/45 lg:mt-4">
       <ServicesSection />
+      <AppsSection />
       <IntegrationsSection />
       <ContributeSection />
     </div>

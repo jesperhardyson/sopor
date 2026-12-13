@@ -13,5 +13,12 @@ export const SITE = {
   homeyAppUrl: 'https://homey.app/a/se.hardyson.sopor/test/',
   /** Öppnar HACS i användarens egen Home Assistant med repot ifyllt (My Home Assistant). */
   homeAssistantUrl: 'https://my.home-assistant.io/redirect/hacs_repository/?owner=jesperhardyson&repository=sopor-home-assistant&category=integration',
+  /** Appen Sophämtning för iPhone. */
+  appStoreUrl: 'https://apps.apple.com/se/app/id6831675033',
+  /** Google-gruppen som är testare i Google Plays stängda test. Man måste vara med i den först. */
+  androidGroupUrl: 'https://groups.google.com/g/sophmtning-testare',
+  /** Google Plays sida där man blir testare. Byts mot playStoreUrl när appen är släppt för alla. */
+  androidTestUrl: 'https://play.google.com/apps/testing/se.hardyson.sophamtning',
+  playStoreUrl: 'https://play.google.com/store/apps/details?id=se.hardyson.sophamtning',
   dataGuideUrl: 'https://github.com/jesperhardyson/sopor/blob/main/docs/kommuner/hitta-kommunens-data.md',
 }

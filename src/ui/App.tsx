@@ -4,6 +4,7 @@ import { beforeSend } from '@/lib/analytics'
 import { Layout } from './layout/Layout'
 import { AreaRoute } from './pages/AreaPage'
 import { AboutPage } from './pages/AboutPage'
+import { AndroidPage } from './pages/AndroidPage'
 import { BidraPage } from './pages/BidraPage'
 import { KallorRoute } from './pages/KallorPage'
 import { KommunerRoute } from './pages/KommunerPage'
@@ -21,6 +22,7 @@ export function App() {
           <Route path="om" element={<AboutPage />} />
           <Route path="integritet" element={<PrivacyPage />} />
           <Route path="bidra" element={<BidraPage />} />
+          <Route path="android" element={<AndroidPage />} />
           <Route path="kommuner" element={<KommunerRoute />} />
           <Route path="kallor" element={<KallorRoute />} />
           <Route path="kommuner/:slug" element={<KommunRoute />} />

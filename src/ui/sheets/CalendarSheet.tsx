@@ -3,7 +3,8 @@ import { BellRing, Calendar, CalendarDays, ChevronRight, Download, RefreshCw, Tr
 import { Link } from 'react-router'
 import { DEFAULT_REMINDER, REMINDER_IDS, REMINDERS, type ReminderId } from '@/domain/reminders'
 import type { Address } from '@/domain/types'
-import { absoluteIcsUrl, defaultOrigin, googleCalendarUrl, isAndroid, webcalUrl } from '@/lib/calendar-links'
+import { absoluteIcsUrl, defaultOrigin, googleCalendarUrl, webcalUrl } from '@/lib/calendar-links'
+import { isAndroid } from '@/lib/platform'
 import { cn } from '@/lib/utils'
 import { ResponsiveSheet } from './ResponsiveSheet'
 

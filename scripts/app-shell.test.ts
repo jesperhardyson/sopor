@@ -120,3 +120,11 @@ describe('appen på hemskärmen', () => {
     expect(manifest.display).toBe('standalone')
   })
 })
+
+// Safaris Smart App Banner på iPhone och iPad. Android har inget motsvarande för en app som bara finns i test.
+describe('banderollen för appen', () => {
+  it('pekar på Sophämtning i App Store', () => {
+    const doc = new DOMParser().parseFromString(html, 'text/html')
+    expect(doc.querySelector('meta[name="apple-itunes-app"]')?.getAttribute('content')).toBe('app-id=6831675033')
+  })
+})
