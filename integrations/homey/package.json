@@ -20,11 +20,11 @@
     "forhandsvisning": "tsx scripts/forhandsvisning.mts"
   },
   "devDependencies": {
-    "@tsconfig/node22": "^22.0.7",
+    "@tsconfig/node22": "^22.0.8",
     "@types/homey": "npm:homey-apps-sdk-v3-types@^1.8.3",
-    "@types/node": "^22.20.7",
+    "@types/node": "^22.20.8",
     "homey": "^4.6.4",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "~7.0.2",
     "vitest": "^5.1.2"
   },
