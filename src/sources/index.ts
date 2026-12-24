@@ -8,7 +8,7 @@ export interface Kommun {
 }
 
 /** Hur källans data hämtas. Ny leverantör = ny variant här + ny provider. */
-export type SourceConfig = { system: 'static' } | { system: 'edp'; baseUrl: string } | { system: 'svoa' } | { system: 'vasyd' } | { system: 'nsr' } | { system: 'srv' } | { system: 'appbolaget'; unit: string } | { system: 'uddevalla' } | { system: 'borlange' } | { system: 'roslagsvatten'; municipality: string } | { system: 'msva' } | { system: 'telge' } | { system: 'vakin' } | { system: 'fetchplanner'; page: string; app: string; hitsWithoutFrequency?: true } | { system: 'vom'; resource: string }
+export type SourceConfig = { system: 'static' } | { system: 'edp'; baseUrl: string } | { system: 'svoa' } | { system: 'vasyd' } | { system: 'nsr' } | { system: 'srv' } | { system: 'appbolaget'; unit: string } | { system: 'uddevalla' } | { system: 'skaraborg' } | { system: 'borlange' } | { system: 'roslagsvatten'; municipality: string } | { system: 'msva' } | { system: 'telge' } | { system: 'vakin' } | { system: 'fetchplanner'; page: string; app: string; hitsWithoutFrequency?: true } | { system: 'vom'; resource: string }
 
 /**
  * Hur man når källans kundtjänst, hämtat från källans egen webbplats. Minst en av `phone`, `email`
@@ -650,6 +650,37 @@ export const ALL_SOURCES: Source[] = [
     },
     kommuner: [{ code: '1485', name: 'Uddevalla kommun' }],
     config: { system: 'uddevalla' },
+  },
+  {
+    // Ingen EDP: den publika sökningen på avfallskaraborg.se (src/server/skaraborg.ts). Bara nästa tömning per kärl.
+    // Undantag från regeln om apptoken, se docs/specs/2026-12-24-skaraborg.md. Tas bort om källan inte vill vara med.
+    id: 'skaraborg',
+    name: 'Avfall & Återvinning Skaraborg',
+    url: 'https://avfallskaraborg.se',
+    contact: {
+      phone: { number: '+46500498185', display: '0500-49 81 85' },
+      email: 'info@avfallskaraborg.se',
+      page: 'https://avfallskaraborg.se/om-aas/kontakt/',
+      checked: { url: 'https://avfallskaraborg.se/om-aas/kontakt/', date: '2026-12-24' },
+    },
+    kommuner: [
+      { code: '1496', name: 'Skövde kommun' },
+      { code: '1499', name: 'Falköpings kommun' },
+      { code: '1493', name: 'Mariestads kommun' },
+      { code: '1495', name: 'Skara kommun' },
+      { code: '1470', name: 'Vara kommun' },
+      { code: '1471', name: 'Götene kommun' },
+      { code: '1472', name: 'Tibro kommun' },
+      { code: '1473', name: 'Töreboda kommun' },
+      { code: '1497', name: 'Hjo kommun' },
+      { code: '1446', name: 'Karlsborgs kommun' },
+      { code: '1444', name: 'Grästorps kommun' },
+      { code: '1445', name: 'Essunga kommun' },
+      { code: '1447', name: 'Gullspångs kommun' },
+    ],
+    // OpenStreetMap har de här orterna i flera av källans kommuner, eller inte alls (Torsö).
+    postorter: { Kättilstorp: '1499', Stenstorp: '1499', Sjötorp: '1493', Torsö: '1493', Moholm: '1473', Axvall: '1495', Hällekis: '1471', Otterbäcken: '1447' },
+    config: { system: 'skaraborg' },
   },
   {
     // Ingen EDP: "När kommer sopbilen?" på vakin.se (src/server/vakin.ts), med riktiga datum.

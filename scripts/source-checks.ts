@@ -15,6 +15,7 @@ import { TELGE_URL, telgeFind, telgePickups, telgeSchedule, telgeSearch } from '
 import { VAKIN_URL, vakinFind, vakinPickups, vakinSchedule, vakinSearch } from '../src/server/vakin.js'
 import { isKnownPlannerFrequency, plannerAddressId, plannerFind, plannerSchedule, plannerSearch, plannerTrips } from '../src/server/fetchplanner.js'
 import { UDDEVALLA_URL, uddevallaFind, uddevallaPickups, uddevallaSchedule, uddevallaSearch, uddevallaWasteType } from '../src/server/uddevalla.js'
+import { SKARABORG_URL, skaraborgFind, skaraborgPickups, skaraborgSchedule, skaraborgSearch } from '../src/server/skaraborg.js'
 import { isKnownSrvJob, SRV_URL, srvFind, srvSchedule, srvSearch, srvWasteType } from '../src/server/srv.js'
 import { parseSvoaAddress, sameSvoaAddress, svoaAddressId, SVOA_URL, svoaFractions, svoaSchedule, svoaSearch, svoaStep } from '../src/server/svoa.js'
 import { VOM_URL, vomAddresses, vomCode, vomFind, vomSchedule } from '../src/server/vom.js'
@@ -438,6 +439,36 @@ export async function checkUddevallaSource(source: Source, probe: string, today:
     ]
     const end = addDays(today, HORIZON_DAYS)
     const upcoming = uddevallaSchedule(pickups, today).events.some((e) => e.date <= end)
+    return { ...base, state: upcoming ? 'fungerar' : 'inga-tomningar', unknownWasteTypes }
+  } catch (error) {
+    return { ...base, state: stateForError(error), error: (error as Error).message }
+  }
+}
+
+/** Skaraborg: kontrolladressen är ett adress-id. Tomma svar blir "inga tömningar", eftersom källan bara har nästa tömning. */
+export async function checkSkaraborgSource(source: Source, probe: string, today: string, fetchFn: typeof fetch = fetch): Promise<SourceResult> {
+  const base = { sourceId: source.id, name: source.name, baseUrl: SKARABORG_URL, probe }
+  try {
+    const found = await skaraborgFind(probe, fetchFn, TIMEOUT_MS)
+    if (!found) {
+      const hits = await skaraborgSearch(queryFromAddressId(probe)?.query ?? probe, fetchFn, TIMEOUT_MS)
+      if (hits.length === 0) return { ...base, state: 'tom' }
+      return { ...base, state: 'nytt-format', error: `Kontrolladressen ${probe} hittades inte, bara t.ex. ${edpAddressId(hits[0].building)}` }
+    }
+    const pickups = await skaraborgPickups(found, fetchFn, TIMEOUT_MS)
+    const unknownWasteTypes = [
+      ...new Set(
+        pickups
+          .flat()
+          .filter((p) => {
+            const mapped = mapWasteType(p.type)
+            return mapped?.fractions.includes('karl') && !mapped.label?.startsWith('Fyrfackskärl') && !isKnownBin(mapped.label ?? '')
+          })
+          .map((p) => p.type),
+      ),
+    ]
+    const end = addDays(today, HORIZON_DAYS)
+    const upcoming = skaraborgSchedule(pickups, today).events.some((e) => e.date <= end)
     return { ...base, state: upcoming ? 'fungerar' : 'inga-tomningar', unknownWasteTypes }
   } catch (error) {
     return { ...base, state: stateForError(error), error: (error as Error).message }

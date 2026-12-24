@@ -16,6 +16,7 @@ import { appbolagetDetails, appbolagetSearch } from './appbolaget.js'
 import { SRV_CUSTOMER_TIMEOUT_MS, srvDetails, srvSearch } from './srv.js'
 import { roslagsvattenDetails, roslagsvattenSearch } from './roslagsvatten.js'
 import { uddevallaDetails, uddevallaSearch } from './uddevalla.js'
+import { skaraborgSearch } from './skaraborg.js'
 import { borlangeSearch } from './borlange.js'
 import { msvaSearch } from './msva.js'
 import { VOM_MAX_HITS, vomSearch } from './vom.js'
@@ -68,8 +69,8 @@ export async function searchLiveSource(source: LiveSource, street: string, place
       .map((a): Address => ({ id: svoaAddressId(a), street: a.street, locality: a.locality, sourceId: source.id, kommun }))
       .filter((a) => matchesPlace(a, place))
   }
-  if (source.config.system === 'nsr' || source.config.system === 'srv' || source.config.system === 'appbolaget' || source.config.system === 'uddevalla' || source.config.system === 'roslagsvatten' || source.config.system === 'borlange' || source.config.system === 'msva' || source.config.system === 'telge' || source.config.system === 'vakin' || source.config.system === 'fetchplanner' || source.config.system === 'vom') {
-    // NSR, SRV, Appbolaget, Uddevalla, Roslagsvatten, Borlänge, MSVA, Telge, Vakin, FetchPlanner (Miva, FEV) och VoM hittar inget med orten i sökningen, så den filtreras fram här.
+  if (source.config.system === 'nsr' || source.config.system === 'srv' || source.config.system === 'appbolaget' || source.config.system === 'uddevalla' || source.config.system === 'skaraborg' || source.config.system === 'roslagsvatten' || source.config.system === 'borlange' || source.config.system === 'msva' || source.config.system === 'telge' || source.config.system === 'vakin' || source.config.system === 'fetchplanner' || source.config.system === 'vom') {
+    // NSR, SRV, Appbolaget, Uddevalla, Skaraborg, Roslagsvatten, Borlänge, MSVA, Telge, Vakin, FetchPlanner (Miva, FEV) och VoM hittar inget med orten i sökningen, så den filtreras fram här.
     const [streetOnly, typedPlace = ''] = street.split(',').map((p) => p.trim())
     const timeoutMs = opts.timeoutMs ?? 3000
     const inPlace = (b: EdpBuilding) => matchesPlace(toAddress(source, b, opts.places), place || typedPlace)
@@ -113,6 +114,11 @@ export async function searchLiveSource(source: LiveSource, street: string, place
       return withDetails(await telgeSearch(streetOnly, opts.fetchFn, opts.timeoutMs))
         .filter(([b]) => inPlace(b))
         .map(([b, detail]) => toAddress(source, b, opts.places, detail))
+    }
+    if (source.config.system === 'skaraborg') {
+      return (await skaraborgSearch(streetOnly, opts.fetchFn, timeoutMs))
+        .filter((a) => inPlace(a.building))
+        .map((a) => toAddress(source, a.building, opts.places))
     }
     if (source.config.system === 'uddevalla') {
       // Särskiljaren kräver kärlen, så orten filtreras först.

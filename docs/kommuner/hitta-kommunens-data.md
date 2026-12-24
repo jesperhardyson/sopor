@@ -102,7 +102,6 @@ Kommunerna som redan är live på sajten listas på [Om-sidan](https://sopor.har
 | Solna | Staden (PreZero, Ragn-Sells) | – | Nej, hänvisar till entreprenörernas kundtjänst | – | Inte med |
 | Trelleborg | – | – | EDP Future svarar men är tom (`futureweb.trelleborg.se/EDPFutureWeb`, 2026-11-03) | – | Inte med |
 | Kävlinge | – | – | EDP Future svarar men är tom (`future.kavlinge.se/FutureWeb`, 2026-11-03) | – | Inte med |
-| Mariestad | – | – | EDP Future svarar men är tom (`edp.mariestad.se/FutureWebMariestad`, 2026-11-03) | – | Inte med |
 | Knivsta | – | – | EDP Future svarar men är tom (`futureweb.knivsta.se/FutureWeb`, 2026-11-03) | – | Inte med |
 | Sjöbo | – | – | EDP Future svarar men är tom (`edp.sjobo.se/FutureWeb`, 2026-11-03) | – | Inte med |
 | Håbo | – | – | EDP Future svarar men är tom (`edpmobile.habo.se/FutureWeb`, 2026-11-03) | – | Inte med |
@@ -127,6 +126,7 @@ Lärdomar så här långt:
 - **En sida kan hämta alla adresser i ett anrop.** VoM:s app laddar kommunens hela adresslista (`allAddresses`) och söker i webbläsaren. Leta efter sådana anrop i appens JavaScript: listan räcker som källa, också utan datum, om den har en kod för veckodag och vecka (`src/server/vom.ts`).
 - **Samma Sitevision-app kan finnas hos flera bolag.** Miva och Falu Energi & Vatten kör båda `limepark.app-fetchplanner`, med olika app-id och olika form på schemat (`src/server/fetchplanner.ts`). Sök efter `registerInitialState` och appens namn i sidans källkod.
 - **Waste Collection Schedule räcker inte som underlag.** Undersökningen i oktober hittade ingen källa för Umeå, men Vakin har sidan "När kommer sopbilen?" med öppen adressökning, och källan är nu live. Leta efter hämtsidan på bolagets egen sajt, till exempel via `sitemap.xml`, innan en kommun räknas som utan källa.
+- **Kontrollera om källans id är detsamma i två svar.** Skaraborgs `plant_number` krypteras om varje gång, så adress-id:t bygger på gatan och orten (`src/server/skaraborg.ts`).
 - **`se.soleil.garbageTruckFetcher` finns hos flera bolag.** Borlänge Energi och Vakin kör appen, och Täby enligt tidigare undersökning. Versionerna skiljer sig: Vakin (1.0.5) har `getAddresses` och `getcontainerdata` med `addressParams`, `startDate` och `endDate`, medan Borlänge har `getAdresses` och `getcontainerdata` med `pickupAddress`. Sök efter appens namn i sidans källkod.
 - **Lantmäteriets adressregister** säger vilka adresser som finns, men inte vilket område de tillhör. Licensen är dessutom oklar för återpublicering. Det ersätter alltså inte kommunens tabell.
 

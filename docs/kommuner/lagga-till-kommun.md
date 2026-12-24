@@ -74,6 +74,8 @@ Appbolaget (`src/server/appbolaget.ts`, spec `docs/specs/2026-11-03-appbolaget.m
 
 Uddevalla Energi (`src/server/uddevalla.ts`, spec `docs/specs/2026-11-04-uddevalla.md`) är exemplet på en källa som bara har nästa tömning, utan frekvens. Kontrollera i ett stickprov att datumen verkligen ligger framåt. Rambo har samma tjänst men togs inte med, eftersom många datum redan hade passerat.
 
+Avfall & Återvinning Skaraborg (`src/server/skaraborg.ts`, spec `docs/specs/2026-12-24-skaraborg.md`) är exemplet på en källa vars id är nytt i varje svar, och där flera hämtställen på en adress slås ihop. Den använder en token ur källans egen sida, vilket är ett enskilt undantag från regeln om apptoken och inget mönster för nya källor.
+
 Roslagsvatten (`src/server/roslagsvatten.ts`, spec `docs/specs/2026-11-04-roslagsvatten.md`) är exemplet på en källa vars svar är HTML i JSON, med kommunen i varje anrop och därför en källa per kommun. Frekvenstexten går genom `edpRule`, men bara för kärl som har ett datum hos källan. Kontrollera vad ett tomt datum betyder: på Ekerö är det fyrfackskärl som inte har börjat tömmas.
 
 Borlänge Energi (`src/server/borlange.ts`, spec `docs/specs/2026-11-04-borlange.md`) är exemplet på en källa vars datum saknar årtal, och vars schema kräver adresstexten exakt. Årtalet går att läsa ut ur veckodagen, eftersom samma dag aldrig har samma veckodag tre år i rad. Kontrollera vad fel text ger: här blir det en tom lista, inte ett fel, så texten måste komma oförändrad från sökningen.

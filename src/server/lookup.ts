@@ -11,6 +11,7 @@ import { appbolagetFind, appbolagetSchedule } from './appbolaget.js'
 import { SRV_CUSTOMER_TIMEOUT_MS, srvFind, srvSchedule } from './srv.js'
 import { roslagsvattenFind, roslagsvattenPickups, roslagsvattenSchedule } from './roslagsvatten.js'
 import { uddevallaFind, uddevallaPickups, uddevallaSchedule } from './uddevalla.js'
+import { skaraborgFind, skaraborgPickups, skaraborgSchedule } from './skaraborg.js'
 import { borlangeFind, borlangePickups, borlangeSchedule } from './borlange.js'
 import { msvaFind, msvaSchedule } from './msva.js'
 import { telgeFind, telgePickups, telgeSchedule } from './telge.js'
@@ -60,6 +61,7 @@ async function lookupOnce(source: Source, id: string, origin: string, opts: Hand
   if (source.config.system === 'srv') return await lookupSrv(source, id, origin, opts)
   if (source.config.system === 'appbolaget') return await lookupAppbolaget(source, source.config.unit, id, opts)
   if (source.config.system === 'uddevalla') return await lookupUddevalla(source, id, opts)
+  if (source.config.system === 'skaraborg') return await lookupSkaraborg(source, id, origin, opts)
   if (source.config.system === 'borlange') return await lookupBorlange(source, id, opts)
   if (source.config.system === 'msva') return await lookupMsva(source, id, opts)
   if (source.config.system === 'telge') return await lookupTelge(source, id, opts)
@@ -174,6 +176,16 @@ async function lookupUddevalla(source: Source, id: string, opts: HandlerOptions)
   if (!found) return { status: 502 }
   const schedule = uddevallaSchedule(await uddevallaPickups(found.plantNumber, opts.fetchFn, timeoutMs), todayInStockholm(opts.now))
   return { status: 200, address: toAddress(source, found.building, opts.places), schedule }
+}
+
+/** Skaraborg: adressens text pekar ut den. Flera kommuner, så orten ger kommunen. Ett id utan träff ger 502 (se lookupSvoa). */
+async function lookupSkaraborg(source: Source, id: string, origin: string, opts: HandlerOptions): Promise<Lookup> {
+  const timeoutMs = opts.timeoutMs ?? 5000
+  const found = await skaraborgFind(id, opts.fetchFn, timeoutMs)
+  if (!found) return { status: 502 }
+  const schedule = skaraborgSchedule(await skaraborgPickups(found, opts.fetchFn, timeoutMs), todayInStockholm(opts.now))
+  const places = opts.places ?? (needsPlaces(source) ? await loadServerPlaces(origin, opts.fetchFn) : undefined)
+  return { status: 200, address: toAddress(source, found.building, places), schedule }
 }
 
 /** Borlänge: som Uddevalla, men schemat hämtas med källans adresstext. En adress utan kärl är ett tomt schema, inget fel. */

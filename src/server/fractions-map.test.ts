@@ -9,6 +9,8 @@ describe('mapWasteType', () => {
     ['Pappersförp.', 'papper'],
     // Borlänge Energi har ett eget kärl för wellpapp.
     ['Wellpapp', 'papper'],
+    // Skaraborg
+    ['Kartong', 'papper'],
     ['Plastförp.', 'plast'],
     ['Glasförp.färg', 'glas'],
     ['Glasförp.ofärg', 'glas'],
