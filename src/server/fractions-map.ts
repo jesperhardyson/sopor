@@ -11,6 +11,8 @@ const PATTERNS: [RegExp, FractionId][] = [
   [/^papp/, 'papper'],
   // Borlänge Energi har ett eget kärl för wellpapp, som är pappersförpackningar.
   [/^wellpapp/, 'papper'],
+  // Skaraborg: "Kartong" och det delade kärlet "Plast/Kartong"
+  [/^kartong/, 'papper'],
   [/^plast/, 'plast'],
   [/^glas/, 'glas'],
   // NSR: "Färgat glas", "Ofärgat glas", "Blandglas"

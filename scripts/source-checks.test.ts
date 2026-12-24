@@ -9,6 +9,7 @@ import { APPBOLAGET_URL } from '../src/server/appbolaget.js'
 import { idHash } from '../src/server/edp.js'
 import { ROSLAGSVATTEN_URL } from '../src/server/roslagsvatten.js'
 import { BORLANGE_URL } from '../src/server/borlange.js'
+import { clearSkaraborgCache, SKARABORG_PAGE, SKARABORG_URL } from '../src/server/skaraborg.js'
 import { UDDEVALLA_URL } from '../src/server/uddevalla.js'
 import type { Source } from '../src/sources/index.js'
 import { MSVA_URL } from '../src/server/msva.js'
@@ -20,7 +21,7 @@ import { clearVomCache, vomAddressId } from '../src/server/vom.js'
 const MIVA_URL = 'https://miva.se/kundservice/sjalvservice/sophamtning/nar-kommer-sopbilen'
 const MIVA_APP = '12.5e486747177feaef88f29850'
 import { addDays } from '../src/domain/dates'
-import { checkAppbolagetSource, checkBorlangeSource, checkEdpSource, checkMsvaSource, checkNsrSource, checkRoslagsvattenSource, checkTelgeSource, checkVakinSource, checkFetchPlannerSource, checkVomSource, checkSrvSource, checkUddevallaSource, checkSvoaSource, checkVasydSource, checkStaticSource, checkViaSite, unreachableFromHere } from './source-checks'
+import { checkAppbolagetSource, checkBorlangeSource, checkEdpSource, checkMsvaSource, checkNsrSource, checkRoslagsvattenSource, checkTelgeSource, checkVakinSource, checkFetchPlannerSource, checkVomSource, checkSrvSource, checkUddevallaSource, checkSkaraborgSource, checkSvoaSource, checkVasydSource, checkStaticSource, checkViaSite, unreachableFromHere } from './source-checks'
 
 const json = (body: unknown) =>
   new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json; charset=utf-8' } })
@@ -457,6 +458,36 @@ describe('checkAppbolagetSource', () => {
     const service = (description: string, description_verbose = '') => ({ code: { description, description_verbose }, collections: [{ collection_at: '2026-11-05 23:00:00' }] })
     const fastighet = { status: 200, data: { services: [service('Deponi'), service('Budad hämtning'), service('Kärl1', 'Fyrfack kärl 1'), service('Trädgårdsavfall'), service('Restavfall')] } }
     expect((await check(respond({ fastighet }))).unknownWasteTypes).toEqual(['Deponi'])
+  })
+})
+
+describe('checkSkaraborgSource', () => {
+  const skaraborg: Source = { ...source, id: 'skaraborg', name: 'Avfall & Återvinning Skaraborg', config: { system: 'skaraborg' } }
+  const probe = 'storgatan-14_falköping-gcr181'
+  const page = `<script>h["X-App-Identifier"]="a",h.Authorization="Bearer x"</script>`
+  const hit = { Falköping: [{ address: 'Storgatan 14', zip_city: 'Falköping', plant_number: 'A' }] }
+  const respond = (search: unknown, bins: unknown[] = [{ type: 'Brännbart', pickup_date: '2026-11-10' }]) =>
+    vi.fn(async (input: string | URL | Request) => {
+      if (search instanceof Error) throw search
+      if (String(input) === SKARABORG_PAGE) return new Response(page, { headers: { 'Content-Type': 'text/html' } })
+      return json(String(input).includes('/search') ? search : { bins })
+    }) as unknown as typeof fetch
+  const check = (fetchFn: typeof fetch) => {
+    clearSkaraborgCache()
+    return checkSkaraborgSource(skaraborg, probe, today, fetchFn)
+  }
+
+  it('fungerar med en tömning inom 60 dagar och rapporterar okända typer', async () => {
+    expect(await check(respond(hit))).toMatchObject({ state: 'fungerar', baseUrl: SKARABORG_URL, unknownWasteTypes: [] })
+    expect((await check(respond(hit, [{ type: 'Container', pickup_date: '2026-11-10' }]))).unknownWasteTypes).toEqual(['Container'])
+  })
+
+  it('skiljer på avbrott, nytt format, tom källa och inga tömningar', async () => {
+    expect((await check(respond(new TypeError('fetch failed')))).state).toBe('svarar-inte')
+    expect((await check(respond('x'))).state).toBe('nytt-format')
+    expect((await check(respond([]))).state).toBe('tom')
+    expect((await check(respond({ Skara: [{ address: 'Storgatan 14', zip_city: 'Skara', plant_number: 'B' }] }))).state).toBe('nytt-format')
+    expect((await check(respond(hit, []))).state).toBe('inga-tomningar')
   })
 })
 
