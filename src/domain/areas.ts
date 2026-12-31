@@ -7,6 +7,7 @@ export function areaDetail({ day, label }: { day: string; label?: string }): str
 
 export type AreaForDate =
   | { kind: 'found'; area: Area; previous: string[]; next: string | null }
+  | { kind: 'many' }
   | { kind: 'none' }
   | { kind: 'outside' }
 
@@ -31,8 +32,9 @@ export function areasForDate(date: string, areas: Area[]): AreasForDate {
   return matches.length > 0 ? { kind: 'found', matches } : { kind: 'none' }
 }
 
-/** Webbens ark visar ett område. Ingen källa har delade datum i dag; får en det behöver arket ett eget läge. */
+/** Webbens ark visar ett område. Har flera hämtning samma dag, som när glaset hämtas dagen efter, väljs inget av dem. */
 export function areaForDate(date: string, areas: Area[]): AreaForDate {
   const result = areasForDate(date, areas)
-  return result.kind === 'found' ? { kind: 'found', ...result.matches[0] } : result
+  if (result.kind !== 'found') return result
+  return result.matches.length === 1 ? { kind: 'found', ...result.matches[0] } : { kind: 'many' }
 }

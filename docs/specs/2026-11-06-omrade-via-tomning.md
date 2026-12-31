@@ -42,7 +42,7 @@ Perioden är från tidigaste till senaste datum bland källans områden.
 
 ## Beslut
 
-1. **Flera områden samma dag ger alla.** Avesta och Säter har inga delade datum i dag, men att välja det första vore en gissning. `areasForDate` i `src/domain/areas.ts` returnerar alla träffar. Webbens `areaForDate` bygger på den och visar ett område, som i dag. Får en källa delade datum behöver arket ett eget läge i designen.
+1. **Flera områden samma dag ger alla.** Avesta och Säter har inga delade datum i dag, men att välja det första vore en gissning. `areasForDate` i `src/domain/areas.ts` returnerar alla träffar. Webbens `areaForDate` bygger på den och visar ett område, som i dag. Får en källa delade datum behöver arket ett eget läge i designen. *Tillägg 2026-12-31:* Dala Vatten har delade datum sedan glaset hämtas dagen efter. Arket väljer då inget område, utan ber om ett annat datum i den ruta som redan finns.
 2. **Cachning med `addressCacheControl`.** Svaret beror inte på dagens datum, så midnatt gör det inte fel. Risken är att `dateCovered: false` eller `next: null` ligger kvar efter att nästa års schema lagts in, så cachetiden är kortare än för en vanlig sökning: högst sex timmar och slut vid midnatt. Saknas en källa gäller den korta cachen för delvisa svar.
 3. **Inga befintliga fält ändras.** `pickups` och `dateCovered` finns bara med `tomning`. OpenAPI beskriver det svaret med egna scheman, `DatedAreaHit` och `DatedAreasResponse`, eftersom alla fält i ett schema ska vara obligatoriska och `/sok` delar `SearchHit` och `SearchResponse`.
 

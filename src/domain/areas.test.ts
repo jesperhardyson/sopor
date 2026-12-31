@@ -34,6 +34,10 @@ describe('areaForDate', () => {
     expect(areaForDate('2026-11-10', [A, B])).toMatchObject({ kind: 'found', next: null })
   })
 
+  it('väljer inget område när flera har hämtning samma dag', () => {
+    expect(areaForDate('2026-10-27', [A, B, area('C', ['2026-10-27'])])).toEqual({ kind: 'many' })
+  })
+
   it('ger none för ett datum inom perioden utan hämtning', () => {
     expect(areaForDate('2026-10-24', [A, B])).toEqual({ kind: 'none' })
   })

@@ -62,6 +62,13 @@ describe('AreaFinderSheet', () => {
     expect(screen.getByRole('link', { name: 'Visa hämtschemat' })).toHaveAttribute('href', '/avesta/trakt-7')
   })
 
+  it('gissar inte när flera områden har hämtning samma dag', () => {
+    show({ areas: [...areas, area('trakt-2', 'Krylbo', ['2026-10-27'])] })
+    pick('2026-10-27')
+    expect(within(screen.getByRole('status')).getByText('Flera områden har hämtning den dagen')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Visa hämtschemat' })).not.toBeInTheDocument()
+  })
+
   it('klarar att bara en tidigare tömning finns', () => {
     show()
     pick('2026-10-13')
