@@ -33,7 +33,7 @@ Så provar du den i webbläsaren:
 - Öppna `/avesta/omraden`. Där syns förklaringen, filterfältet och alla tio områden.
 - Skriv en ort eller gata från ett område i filtret. Då smalnar listan av.
 - Öppna `/avesta/trakt-1`. Där syns områdets kommande tömningar, och en kalender kan prenumereras.
-- Öppna `/hedemora/x`. Det ger läget "Den här adressen finns inte hos Sopor".
+- Öppna `/karlstad/x`. Det ger läget "Den här adressen finns inte hos Sopor".
 
 ## Så hänger det ihop
 

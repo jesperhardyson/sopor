@@ -164,7 +164,7 @@ describe('ResultPage', () => {
   })
 
   it('visar kommunen stöds inte för okänd kommun, utan e-postfält', async () => {
-    renderAt('/hedemora/storgatan-12')
+    renderAt('/karlstad/storgatan-12')
     expect(await screen.findByText('Den här adressen finns inte hos Sopor')).toBeInTheDocument()
     expect(screen.queryByRole('textbox')).toBeNull()
   })
