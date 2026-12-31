@@ -11,13 +11,22 @@ const source = ALL_SOURCES.find((s) => s.id === 'sater')!
 const years = readYears(path.resolve(import.meta.dirname, '../data/sater'))
 const built = buildMunicipality(years, source)
 const areas = built.areas!.areas
-const schedules = years[0].schedules
 
-// Facit: sater.se/bygga-bo-miljo/avfall-och-atervinning/hamtningsdagar-sophamtning/, uppdaterad 2026-11-02
+// Facit: sater.se/bygga-bo-miljo/avfall-och-atervinning/hamtningsdagar-sophamtning/, uppdaterad 2026-11-02 och 2026-12-18.
+// Nyckeln är början på områdets id, som är låst. Vecka 53 gör att ojämna veckor blir jämna 2027, och tvärtom.
 const WEEKS = {
-  ojamn: { 45: 'papper', 47: 'rest', 49: 'plast', 51: 'papper', 53: 'rest' },
-  jamn: { 46: 'papper', 48: 'rest', 50: 'plast', 52: 'papper' },
+  2026: {
+    ojamn: { 45: 'papper', 47: 'rest', 49: 'plast', 51: 'papper', 53: 'rest' },
+    jamn: { 46: 'papper', 48: 'rest', 50: 'plast', 52: 'papper' },
+  },
+  2027: {
+    ojamn: { 2: 'plast', 4: 'papper', 6: 'rest', 8: 'plast', 10: 'papper', 12: 'rest' },
+    jamn: { 1: 'rest', 3: 'plast', 5: 'papper', 7: 'rest', 9: 'plast', 11: 'papper' },
+  },
 }
+const PERIODS = { 2026: ['2026-11-02', '2027-01-03'], 2027: ['2027-01-04', '2027-03-28'] }
+const YEARS = [2026, 2027] as const
+const PARITIES = ['ojamn', 'jamn'] as const
 const DAYS = ['mandag', 'tisdag', 'onsdag', 'torsdag', 'fredag']
 const NAMES_PER_AREA: Record<string, number> = {
   'ojamn-mandag': 12,
@@ -31,10 +40,12 @@ const NAMES_PER_AREA: Record<string, number> = {
   'jamn-torsdag': 13,
   'jamn-fredag': 11,
 }
-const MONDAY_WEEK_45 = Date.UTC(2026, 10, 2)
+const MONDAY_WEEK_1 = { 2026: Date.UTC(2025, 11, 29), 2027: Date.UTC(2027, 0, 4) }
 
-const dateIn = (week: number, day: number) =>
-  new Date(MONDAY_WEEK_45 + ((week - 45) * 7 + day) * 86_400_000).toISOString().slice(0, 10)
+const schedulesFor = (year: number) => years.find((y) => y.year === year)!.schedules
+
+const dateIn = (year: 2026 | 2027, week: number, day: number) =>
+  new Date(MONDAY_WEEK_1[year] + ((week - 1) * 7 + day) * 86_400_000).toISOString().slice(0, 10)
 
 const addresses: Address[] = built.index.addresses.map(([id, street, locality, , area]) => ({
   id,
@@ -47,18 +58,24 @@ const addresses: Address[] = built.index.addresses.map(([id, street, locality, ,
 const search = (q: string) => searchAddresses(q, addresses, 10).map((a) => a.id).sort()
 
 describe('Säters schema', () => {
-  it.each((['ojamn', 'jamn'] as const).flatMap((p) => DAYS.map((d, i) => [p, d, i] as const)))(
-    '%s-%s följer kommunens veckotabell',
-    (parity, day, index) => {
-      expect(schedules.schedules[`${parity}-${day}`].events).toEqual(
-        Object.entries(WEEKS[parity]).map(([week, fraction]) => ({ date: dateIn(Number(week), index), fractions: [fraction, 'mat'] })),
+  it.each(YEARS.flatMap((y) => PARITIES.flatMap((p) => DAYS.map((d, i) => [y, p, d, i] as const))))(
+    '%s: %s-%s följer kommunens veckotabell',
+    (year, parity, day, index) => {
+      expect(schedulesFor(year).schedules[`${parity}-${day}`].events).toEqual(
+        Object.entries(WEEKS[year][parity]).map(([week, fraction]) => ({ date: dateIn(year, Number(week), index), fractions: [fraction, 'mat'] })),
       )
     },
   )
 
-  it('gäller bara de veckor kommunen har publicerat', () => {
-    expect(schedules.validFrom).toBe('2026-11-02')
-    expect(schedules.validTo).toBe('2027-01-03')
+  it.each(YEARS)('%s gäller bara de veckor kommunen har publicerat', (year) => {
+    expect([schedulesFor(year).validFrom, schedulesFor(year).validTo]).toEqual(PERIODS[year])
+  })
+
+  it('har två veckor mellan hämtningarna, också över årsskiftet', () => {
+    for (const { dates } of areas) {
+      const gaps = dates.slice(1).map((d, i) => (Date.parse(d) - Date.parse(dates[i])) / 86_400_000)
+      expect(new Set(gaps)).toEqual(new Set([14]))
+    }
   })
 })
 
@@ -69,11 +86,11 @@ describe('Säters områden', () => {
     expect(Object.fromEntries(areas.map((a) => [a.id, a.places.length]))).toEqual(NAMES_PER_AREA)
   })
 
-  it('visar hämtdagen utan påhittade nummer', () => {
-    expect(area('ojamn-mandag')).toMatchObject({ name: 'Dalsbyn, Finnbo m.fl.', day: 'Måndag, ojämn vecka' })
-    expect(area('jamn-fredag')).toMatchObject({ name: 'Backa, Bondhyttan m.fl.', day: 'Fredag, jämn vecka' })
+  it('visar hämtdagen för 2027, då veckorna har bytt plats, utan påhittade nummer', () => {
+    expect(area('ojamn-mandag')).toMatchObject({ name: 'Dalsbyn, Finnbo m.fl.', day: 'Måndag, jämn vecka' })
+    expect(area('jamn-fredag')).toMatchObject({ name: 'Backa, Bondhyttan m.fl.', day: 'Fredag, ojämn vecka' })
     expect(area('ojamn-mandag').label).toBeUndefined()
-    expect(built.index.addresses.find(([id]) => id === 'ojamn-mandag')?.[4]?.detail).toBe('Måndag, ojämn vecka')
+    expect(built.index.addresses.find(([id]) => id === 'ojamn-mandag')?.[4]?.detail).toBe('Måndag, jämn vecka')
     expect(area('ojamn-fredag').name).toBe('Dammhusviken, Fiskarbo m.fl.')
   })
 

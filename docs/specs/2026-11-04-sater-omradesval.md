@@ -30,6 +30,13 @@ Säters kommun ansvarar för sophämtningen och Borlänge Energi utför den. Kom
 - Ojämn vecka har hämtning vecka 53 och skulle få nästa vecka 1. Vad som gäller där är okänt, och efter 2027-01-03 visar sidan `emptyScheduleNote` tills fortsättningen är inlagd.
 - `note` säger att schemat gäller villa och fritidshus, att kärlen ställs ut senast 05.00 och att hämtning sker även på helgdagar om man inte får besked om något annat.
 
+### Vecka 1–12 2027 (tillagt 2026-12-31)
+
+- `data/sater/2027/` har 2027-01-04 till 2027-03-28, som kommunen publicerade dem 2026-12-18. Datum efter vecka 12 räknas inte fram.
+- **Veckorna byter plats.** 2026 har 53 veckor, så områdena med ojämn vecka får jämn vecka 2027, och tvärtom. Hämtningarna fortsätter var 14:e dag över årsskiftet.
+- **Id:na är oförändrade**, eftersom områdena är desamma: `ojamn-mandag` har alltså jämn vecka 2027. Id:t syns bara i adressen. `day` visar det som gäller.
+- Kommunens lista med namn är oförändrad sedan 2026-11-02 (kontrollerad namn för namn).
+
 ## Sökning
 
 `places` visas på sidan och är också sökord. Därför gäller:

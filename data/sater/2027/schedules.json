@@ -1,0 +1,480 @@
+{
+  "year": 2027,
+  "source": "Säters kommun, Hämtningsdagar hushållsavfall (uppdaterad 2026-12-18), https://sater.se/bygga-bo-miljo/avfall-och-atervinning/hamtningsdagar-sophamtning/",
+  "validFrom": "2027-01-04",
+  "validTo": "2027-03-28",
+  "updatedAt": "2026-12-18",
+  "note": "Gäller villa och fritidshus. Ställ ut kärlen senast 05.00 på hämtningsdagen. Hämtning sker även på helgdagar, om du inte får besked om något annat.",
+  "schedules": {
+    "ojamn-mandag": {
+      "name": "Måndag, jämn vecka",
+      "events": [
+        {
+          "date": "2027-01-11",
+          "fractions": [
+            "plast",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-01-25",
+          "fractions": [
+            "papper",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-02-08",
+          "fractions": [
+            "rest",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-02-22",
+          "fractions": [
+            "plast",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-03-08",
+          "fractions": [
+            "papper",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-03-22",
+          "fractions": [
+            "rest",
+            "mat"
+          ]
+        }
+      ]
+    },
+    "ojamn-tisdag": {
+      "name": "Tisdag, jämn vecka",
+      "events": [
+        {
+          "date": "2027-01-12",
+          "fractions": [
+            "plast",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-01-26",
+          "fractions": [
+            "papper",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-02-09",
+          "fractions": [
+            "rest",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-02-23",
+          "fractions": [
+            "plast",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-03-09",
+          "fractions": [
+            "papper",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-03-23",
+          "fractions": [
+            "rest",
+            "mat"
+          ]
+        }
+      ]
+    },
+    "ojamn-onsdag": {
+      "name": "Onsdag, jämn vecka",
+      "events": [
+        {
+          "date": "2027-01-13",
+          "fractions": [
+            "plast",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-01-27",
+          "fractions": [
+            "papper",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-02-10",
+          "fractions": [
+            "rest",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-02-24",
+          "fractions": [
+            "plast",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-03-10",
+          "fractions": [
+            "papper",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-03-24",
+          "fractions": [
+            "rest",
+            "mat"
+          ]
+        }
+      ]
+    },
+    "ojamn-torsdag": {
+      "name": "Torsdag, jämn vecka",
+      "events": [
+        {
+          "date": "2027-01-14",
+          "fractions": [
+            "plast",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-01-28",
+          "fractions": [
+            "papper",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-02-11",
+          "fractions": [
+            "rest",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-02-25",
+          "fractions": [
+            "plast",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-03-11",
+          "fractions": [
+            "papper",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-03-25",
+          "fractions": [
+            "rest",
+            "mat"
+          ]
+        }
+      ]
+    },
+    "ojamn-fredag": {
+      "name": "Fredag, jämn vecka",
+      "events": [
+        {
+          "date": "2027-01-15",
+          "fractions": [
+            "plast",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-01-29",
+          "fractions": [
+            "papper",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-02-12",
+          "fractions": [
+            "rest",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-02-26",
+          "fractions": [
+            "plast",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-03-12",
+          "fractions": [
+            "papper",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-03-26",
+          "fractions": [
+            "rest",
+            "mat"
+          ]
+        }
+      ]
+    },
+    "jamn-mandag": {
+      "name": "Måndag, ojämn vecka",
+      "events": [
+        {
+          "date": "2027-01-04",
+          "fractions": [
+            "rest",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-01-18",
+          "fractions": [
+            "plast",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-02-01",
+          "fractions": [
+            "papper",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-02-15",
+          "fractions": [
+            "rest",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-03-01",
+          "fractions": [
+            "plast",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-03-15",
+          "fractions": [
+            "papper",
+            "mat"
+          ]
+        }
+      ]
+    },
+    "jamn-tisdag": {
+      "name": "Tisdag, ojämn vecka",
+      "events": [
+        {
+          "date": "2027-01-05",
+          "fractions": [
+            "rest",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-01-19",
+          "fractions": [
+            "plast",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-02-02",
+          "fractions": [
+            "papper",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-02-16",
+          "fractions": [
+            "rest",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-03-02",
+          "fractions": [
+            "plast",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-03-16",
+          "fractions": [
+            "papper",
+            "mat"
+          ]
+        }
+      ]
+    },
+    "jamn-onsdag": {
+      "name": "Onsdag, ojämn vecka",
+      "events": [
+        {
+          "date": "2027-01-06",
+          "fractions": [
+            "rest",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-01-20",
+          "fractions": [
+            "plast",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-02-03",
+          "fractions": [
+            "papper",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-02-17",
+          "fractions": [
+            "rest",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-03-03",
+          "fractions": [
+            "plast",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-03-17",
+          "fractions": [
+            "papper",
+            "mat"
+          ]
+        }
+      ]
+    },
+    "jamn-torsdag": {
+      "name": "Torsdag, ojämn vecka",
+      "events": [
+        {
+          "date": "2027-01-07",
+          "fractions": [
+            "rest",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-01-21",
+          "fractions": [
+            "plast",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-02-04",
+          "fractions": [
+            "papper",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-02-18",
+          "fractions": [
+            "rest",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-03-04",
+          "fractions": [
+            "plast",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-03-18",
+          "fractions": [
+            "papper",
+            "mat"
+          ]
+        }
+      ]
+    },
+    "jamn-fredag": {
+      "name": "Fredag, ojämn vecka",
+      "events": [
+        {
+          "date": "2027-01-08",
+          "fractions": [
+            "rest",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-01-22",
+          "fractions": [
+            "plast",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-02-05",
+          "fractions": [
+            "papper",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-02-19",
+          "fractions": [
+            "rest",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-03-05",
+          "fractions": [
+            "plast",
+            "mat"
+          ]
+        },
+        {
+          "date": "2027-03-19",
+          "fractions": [
+            "papper",
+            "mat"
+          ]
+        }
+      ]
+    }
+  }
+}
