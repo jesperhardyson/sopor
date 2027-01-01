@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { MobileMenu } from './MobileMenu'
 
 function renderMenu() {
@@ -17,6 +17,8 @@ function renderMenu() {
 }
 
 describe('MobileMenu', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
   it('öppnas från menyknappen och visar alla länkar', async () => {
     renderMenu()
     const button = screen.getByRole('button', { name: 'Öppna menyn' })
@@ -46,6 +48,7 @@ describe('MobileMenu', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
   it('stängs av ett svep nedåt', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false })) // Telefon: jsdom är annars 1024 px brett
     renderMenu()
     fireEvent.click(screen.getByRole('button', { name: 'Öppna menyn' }))
     const sheet = await screen.findByRole('dialog')

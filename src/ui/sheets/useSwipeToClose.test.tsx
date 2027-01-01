@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useSwipeToClose } from './useSwipeToClose'
 
 function Ark({ onClose }: { onClose: () => void }) {
@@ -33,6 +33,8 @@ async function swipe(target: Element, dy: number, { dx = 0, slow = true } = {}) 
 }
 
 describe('useSwipeToClose', () => {
+  // Telefon: jsdom är annars 1024 px brett, och där är arket en dialog
+  beforeEach(() => void vi.stubGlobal('matchMedia', () => ({ matches: false })))
   afterEach(() => vi.unstubAllGlobals())
 
   it('följer fingret och stänger arket efter ett långt svep nedåt', async () => {

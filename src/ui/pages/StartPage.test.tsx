@@ -25,7 +25,10 @@ function setup() {
 }
 
 describe('StartPage fokusläge', () => {
-  afterEach(() => vi.restoreAllMocks())
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
 
   it('tonar ner resten av sidan när man klickar i sökfältet', async () => {
     const input = setup()
@@ -43,6 +46,7 @@ describe('StartPage fokusläge', () => {
   })
 
   it('scrollar sidan så att sökfältet hamnar nära toppen', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false })) // Telefon: jsdom är annars 1024 px brett
     const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
     vi.spyOn(window, 'scrollY', 'get').mockReturnValue(100)
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ top: 372 } as DOMRect)
