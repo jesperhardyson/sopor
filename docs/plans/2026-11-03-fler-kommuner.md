@@ -100,7 +100,7 @@ Beslut 2026-11-03: Sopor skrapar inte webbsidor. Sidorna ändras utan förvarnin
 |---|---|---|
 | Självservice (`sjalvservice.kungsbacka.se`, `sjalvservice.nvaa.se`) | Kungsbacka, Norrtälje | 152 000 |
 | ~~Falu Energi & Vatten~~ | Falun | 60 000 (byggd enligt beslut 9: samma app som Miva, tillståndet som JSON) |
-| Hudiksvall, Västervik (VMEAB), Ronneby, Hedemora, Älvsbyn | | cirka 130 000 |
+| Hudiksvall, Västervik (VMEAB), Ronneby, ~~Hedemora~~ (byggd 2026-12-31, har ett JSON-API: `docs/specs/2026-12-31-hedemora.md`), Älvsbyn | | cirka 130 000 |
 | Indecta- och "kalender"-PHP (Nårab, SÅM, VMAB) | flera små | – |
 
 ## Fas 5: Stora kommuner utan publik källa

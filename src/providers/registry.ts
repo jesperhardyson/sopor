@@ -402,7 +402,7 @@ export async function searchAll(
 }
 
 /**
- * Kommunerna som frågans ort ligger i, om Sopor inte har någon av dem ("Storgatan 12, Hedemora").
+ * Kommunerna som frågans ort ligger i, om Sopor inte har någon av dem ("Storgatan 12, Karlstad").
  * Tom lista utan ort, för okända orter och för orter i kommuner som Sopor har, helt eller delvis.
  */
 export async function missingKommuner(query: string, signal?: AbortSignal): Promise<string[]> {

@@ -17,6 +17,8 @@ const PATTERNS: [RegExp, FractionId][] = [
   [/^glas/, 'glas'],
   // NSR: "Färgat glas", "Ofärgat glas", "Blandglas"
   [/^(?:o?färgat |bland)glas/, 'glas'],
+  // Hedemora: "O-glas" (ofärgat) och "F-glas" (färgat)
+  [/^[of]-glas/, 'glas'],
   // "Metal" i Danderyds "Glas/Glas/Metal"
   [/^metal/, 'metall'],
   // "Tidn." i NSR:s "Tidn./glas/metall"

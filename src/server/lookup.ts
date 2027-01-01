@@ -12,6 +12,7 @@ import { SRV_CUSTOMER_TIMEOUT_MS, srvFind, srvSchedule } from './srv.js'
 import { roslagsvattenFind, roslagsvattenPickups, roslagsvattenSchedule } from './roslagsvatten.js'
 import { uddevallaFind, uddevallaPickups, uddevallaSchedule } from './uddevalla.js'
 import { skaraborgFind, skaraborgPickups, skaraborgSchedule } from './skaraborg.js'
+import { hedemoraFind, hedemoraPickups, hedemoraSchedule } from './hedemora.js'
 import { borlangeFind, borlangePickups, borlangeSchedule } from './borlange.js'
 import { msvaFind, msvaSchedule } from './msva.js'
 import { telgeFind, telgePickups, telgeSchedule } from './telge.js'
@@ -62,6 +63,7 @@ async function lookupOnce(source: Source, id: string, origin: string, opts: Hand
   if (source.config.system === 'appbolaget') return await lookupAppbolaget(source, source.config.unit, id, opts)
   if (source.config.system === 'uddevalla') return await lookupUddevalla(source, id, opts)
   if (source.config.system === 'skaraborg') return await lookupSkaraborg(source, id, origin, opts)
+  if (source.config.system === 'hedemora') return await lookupHedemora(source, id, opts)
   if (source.config.system === 'borlange') return await lookupBorlange(source, id, opts)
   if (source.config.system === 'msva') return await lookupMsva(source, id, opts)
   if (source.config.system === 'telge') return await lookupTelge(source, id, opts)
@@ -186,6 +188,15 @@ async function lookupSkaraborg(source: Source, id: string, origin: string, opts:
   const schedule = skaraborgSchedule(await skaraborgPickups(found, opts.fetchFn, timeoutMs), todayInStockholm(opts.now))
   const places = opts.places ?? (needsPlaces(source) ? await loadServerPlaces(origin, opts.fetchFn) : undefined)
   return { status: 200, address: toAddress(source, found.building, places), schedule }
+}
+
+/** Hedemora: riktiga datum ett år framåt. Kalendern svarar tomt för ett okänt id, så ett id utan träff i sökningen ger 502 (se lookupSvoa). */
+async function lookupHedemora(source: Source, id: string, opts: HandlerOptions): Promise<Lookup> {
+  const timeoutMs = opts.timeoutMs ?? 5000
+  const found = await hedemoraFind(id, opts.fetchFn, timeoutMs)
+  if (!found) return { status: 502 }
+  const today = todayInStockholm(opts.now)
+  return { status: 200, address: toAddress(source, found.building, opts.places), schedule: hedemoraSchedule(await hedemoraPickups(found.pickupId, today, opts.fetchFn, timeoutMs), today) }
 }
 
 /** Borlänge: som Uddevalla, men schemat hämtas med källans adresstext. En adress utan kärl är ett tomt schema, inget fel. */

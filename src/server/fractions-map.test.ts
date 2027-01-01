@@ -51,6 +51,8 @@ describe('mapWasteType', () => {
     expect(mapWasteType('KÄRL 1', '', 'fyrfack')).toEqual({ fractions: ['karl'], label: 'Fyrfackskärl 1' })
     expect(mapWasteType('Färgat glas')).toEqual({ fractions: ['glas'] })
     expect(mapWasteType('Ofärgat glas')).toEqual({ fractions: ['glas'] })
+    expect(mapWasteType('O-glas')).toEqual({ fractions: ['glas'] })
+    expect(mapWasteType('F-glas')).toEqual({ fractions: ['glas'] })
     expect(mapWasteType('Blandglas')).toEqual({ fractions: ['glas'] })
     expect(mapWasteType('Mat + Rest')).toEqual({ fractions: ['mat', 'rest'] })
     expect(mapWasteType('Mat & Restavfall')).toEqual({ fractions: ['mat', 'rest'] })

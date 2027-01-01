@@ -8,7 +8,7 @@ export interface Kommun {
 }
 
 /** Hur källans data hämtas. Ny leverantör = ny variant här + ny provider. */
-export type SourceConfig = { system: 'static' } | { system: 'edp'; baseUrl: string } | { system: 'svoa' } | { system: 'vasyd' } | { system: 'nsr' } | { system: 'srv' } | { system: 'appbolaget'; unit: string } | { system: 'uddevalla' } | { system: 'skaraborg' } | { system: 'borlange' } | { system: 'roslagsvatten'; municipality: string } | { system: 'msva' } | { system: 'telge' } | { system: 'vakin' } | { system: 'fetchplanner'; page: string; app: string; hitsWithoutFrequency?: true } | { system: 'vom'; resource: string }
+export type SourceConfig = { system: 'static' } | { system: 'edp'; baseUrl: string } | { system: 'svoa' } | { system: 'vasyd' } | { system: 'nsr' } | { system: 'srv' } | { system: 'appbolaget'; unit: string } | { system: 'uddevalla' } | { system: 'skaraborg' } | { system: 'hedemora' } | { system: 'borlange' } | { system: 'roslagsvatten'; municipality: string } | { system: 'msva' } | { system: 'telge' } | { system: 'vakin' } | { system: 'fetchplanner'; page: string; app: string; hitsWithoutFrequency?: true } | { system: 'vom'; resource: string }
 
 /**
  * Hur man når källans kundtjänst, hämtat från källans egen webbplats. Minst en av `phone`, `email`
@@ -650,6 +650,20 @@ export const ALL_SOURCES: Source[] = [
     },
     kommuner: [{ code: '1485', name: 'Uddevalla kommun' }],
     config: { system: 'uddevalla' },
+  },
+  {
+    // Ingen EDP: "När kommer sopbilen?" på hedemoraenergi.se (src/server/hedemora.ts). Riktiga datum ett år framåt.
+    id: 'hedemora',
+    name: 'Hedemora Energi',
+    url: 'https://www.hedemoraenergi.se',
+    contact: {
+      phone: { number: '+4622534900', display: '0225-349 00' },
+      email: 'kontakt@hedemoraenergi.se',
+      page: 'https://www.hedemoraenergi.se/kontakta-oss/',
+      checked: { url: 'https://www.hedemoraenergi.se/kontakta-oss/', date: '2026-12-31' },
+    },
+    kommuner: [{ code: '2083', name: 'Hedemora kommun' }],
+    config: { system: 'hedemora' },
   },
   {
     // Ingen EDP: den publika sökningen på avfallskaraborg.se (src/server/skaraborg.ts). Bara nästa tömning per kärl.

@@ -9,7 +9,7 @@ const a = (id: string, sourceId: string): Address => ({ id, street: id, locality
 describe('kommunregistret', () => {
   it('har Avesta med statisk provider', () => {
     expect(getSource('avesta')?.config).toEqual({ system: 'static' })
-    expect(getSource('hedemora')).toBeUndefined()
+    expect(getSource('karlstad')).toBeUndefined()
     expect(SOURCES.map((m) => m.id)).toContain('avesta')
   })
 })
@@ -37,7 +37,7 @@ describe('mergeResults', () => {
       [
         { status: 'fulfilled', value: [a('1', 'avesta')] },
         { status: 'rejected', reason: new Error('nere') },
-        { status: 'fulfilled', value: [a('2', 'hedemora')] },
+        { status: 'fulfilled', value: [a('2', 'karlstad')] },
       ],
       8,
     )
@@ -569,8 +569,8 @@ describe('searchAll', () => {
 
 describe('missingKommuner', () => {
   const sverige = {
-    kommuner: { '2083': 'Hedemora kommun', '0380': 'Uppsala kommun', '0882': 'Oskarshamns kommun' },
-    orter: { hedemora: ['2083'], uppsala: ['0380'], oskarshamn: ['0882'] },
+    kommuner: { '1780': 'Karlstads kommun', '0380': 'Uppsala kommun', '0882': 'Oskarshamns kommun' },
+    orter: { karlstad: ['1780'], uppsala: ['0380'], oskarshamn: ['0882'] },
   }
 
   function stubFetch(ok = true) {
@@ -596,8 +596,8 @@ describe('missingKommuner', () => {
 
   it('ger kommunen när orten ligger i en kommun som Sopor inte har', async () => {
     stubFetch()
-    expect(await missing('Storgatan 12, Hedemora')).toEqual(['Hedemora kommun'])
-    expect(await missing('Storgatan 12 hedemora')).toEqual(['Hedemora kommun'])
+    expect(await missing('Storgatan 12, Karlstad')).toEqual(['Karlstads kommun'])
+    expect(await missing('Storgatan 12 karlstad')).toEqual(['Karlstads kommun'])
   })
 
   it('ger inget för kommuner som Sopor har, helt eller delvis', async () => {
@@ -615,7 +615,7 @@ describe('missingKommuner', () => {
   it('frågar inga källor när orten ligger i en kommun som Sopor inte har', async () => {
     stubFetch()
     const { searchAll } = await import('./registry')
-    const result = await searchAll('Storgatan 12, Hedemora', undefined, undefined, { submitted: true })
+    const result = await searchAll('Storgatan 12, Karlstad', undefined, undefined, { submitted: true })
     expect(result.addresses.filter((a) => a.sourceId !== 'avesta')).toEqual([])
     const calls = vi.mocked(fetch).mock.calls.map(([u]) => String(u))
     expect(calls.filter((u) => u.startsWith('/api/sok'))).toEqual([])
@@ -623,14 +623,14 @@ describe('missingKommuner', () => {
 
   it('ger inget när ortfilen inte går att hämta', async () => {
     stubFetch(false)
-    expect(await missing('Storgatan 12, Hedemora')).toEqual([])
+    expect(await missing('Storgatan 12, Karlstad')).toEqual([])
   })
 })
 
 describe('kommunStatus', () => {
   const sverige = {
-    kommuner: { '2083': 'Hedemora kommun', '0380': 'Uppsala kommun', '0882': 'Oskarshamns kommun', '0862': 'Emmaboda kommun' },
-    orter: { hedemora: ['2083'], uppsala: ['0380'], storvreta: ['0380'], oskarshamn: ['0882'], emmaboda: ['0862'], bergby: ['0380', '2083'] },
+    kommuner: { '1780': 'Karlstads kommun', '0380': 'Uppsala kommun', '0882': 'Oskarshamns kommun', '0862': 'Emmaboda kommun' },
+    orter: { karlstad: ['1780'], uppsala: ['0380'], storvreta: ['0380'], oskarshamn: ['0882'], emmaboda: ['0862'], bergby: ['0380', '1780'] },
   }
 
   afterEach(() => {
@@ -653,7 +653,7 @@ describe('kommunStatus', () => {
   it('säger om kommunen finns, också när man skriver en ort i den', async () => {
     expect(await status('Uppsala')).toEqual([{ name: 'Uppsala kommun', covered: true }])
     expect(await status(' storvreta ')).toEqual([{ name: 'Uppsala kommun', covered: true }])
-    expect(await status('Hedemora')).toEqual([{ name: 'Hedemora kommun', covered: false }])
+    expect(await status('Karlstad')).toEqual([{ name: 'Karlstads kommun', covered: false }])
   })
 
   it('känner igen stadsdelar från källornas egna orter', async () => {
@@ -669,7 +669,7 @@ describe('kommunStatus', () => {
   it('ger en rad per kommun för orter i flera kommuner', async () => {
     expect(await status('Bergby')).toEqual([
       { name: 'Uppsala kommun', covered: true },
-      { name: 'Hedemora kommun', covered: false },
+      { name: 'Karlstads kommun', covered: false },
     ])
   })
 

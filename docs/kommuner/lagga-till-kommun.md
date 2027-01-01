@@ -86,6 +86,8 @@ Telge (`src/server/telge.ts`, samma spec) är exemplet på en källa där skilje
 
 Vakin (`src/server/vakin.ts`, spec `docs/specs/2026-11-06-umea-vakin.md`) är exemplet på en källa med flera kommuner där OpenStreetMap har samma ort i flera av dem. Peka ut sådana orter i `postorter`. Appen `se.soleil.garbageTruckFetcher` finns i flera versioner, så jämför anropen med Borlänge och Vakin innan en ny kund läggs till.
 
+Hedemora Energi (`src/server/hedemora.ts`, spec `docs/specs/2026-12-31-hedemora.md`) är exemplet på en källa vars svar innehåller personuppgifter, så bara de fält som behövs läses. Kontrollera också vad ett okänt id ger: här blir det ett tomt schema, inte ett fel, så adressen måste hittas i sökningen först.
+
 - [ ] En klient i `src/server/<system>.ts` med sökning, schema och adress-id, testad mot sparade svar i `src/server/__fixtures__/`. Okänd form på svaret kastar `SourceError`, aldrig en tom lista.
 - [ ] En ny variant i `SourceConfig` och en gren i `searchLiveSource` (`src/server/handlers.ts`) och `lookupAddress` (`src/server/lookup.ts`). Ett id som inte längre ger träff ska ge 502, inte 404, så att kalenderprenumerationer inte töms.
 - [ ] En kontroll i bevakningen (`scripts/source-checks.ts`) och en kontrolladress i `PROBES`.

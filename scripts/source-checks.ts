@@ -16,6 +16,7 @@ import { VAKIN_URL, vakinFind, vakinPickups, vakinSchedule, vakinSearch } from '
 import { isKnownPlannerFrequency, plannerAddressId, plannerFind, plannerSchedule, plannerSearch, plannerTrips } from '../src/server/fetchplanner.js'
 import { UDDEVALLA_URL, uddevallaFind, uddevallaPickups, uddevallaSchedule, uddevallaSearch, uddevallaWasteType } from '../src/server/uddevalla.js'
 import { SKARABORG_URL, skaraborgFind, skaraborgPickups, skaraborgSchedule, skaraborgSearch } from '../src/server/skaraborg.js'
+import { HEDEMORA_URL, hedemoraFind, hedemoraPickups, hedemoraSchedule, hedemoraSearch } from '../src/server/hedemora.js'
 import { isKnownSrvJob, SRV_URL, srvFind, srvSchedule, srvSearch, srvWasteType } from '../src/server/srv.js'
 import { parseSvoaAddress, sameSvoaAddress, svoaAddressId, SVOA_URL, svoaFractions, svoaSchedule, svoaSearch, svoaStep } from '../src/server/svoa.js'
 import { VOM_URL, vomAddresses, vomCode, vomFind, vomSchedule } from '../src/server/vom.js'
@@ -469,6 +470,29 @@ export async function checkSkaraborgSource(source: Source, probe: string, today:
     ]
     const end = addDays(today, HORIZON_DAYS)
     const upcoming = skaraborgSchedule(pickups, today).events.some((e) => e.date <= end)
+    return { ...base, state: upcoming ? 'fungerar' : 'inga-tomningar', unknownWasteTypes }
+  } catch (error) {
+    return { ...base, state: stateForError(error), error: (error as Error).message }
+  }
+}
+
+/** Hedemora: kontrolladressen är ett adress-id. Har källan bytt id fungerar uppslaget ändå, så det syns inte här. */
+export async function checkHedemoraSource(source: Source, probe: string, today: string, fetchFn: typeof fetch = fetch): Promise<SourceResult> {
+  const base = { sourceId: source.id, name: source.name, baseUrl: HEDEMORA_URL, probe }
+  try {
+    const found = await hedemoraFind(probe, fetchFn, TIMEOUT_MS)
+    if (!found) {
+      const hits = await hedemoraSearch(queryFromAddressId(probe)?.query ?? probe, fetchFn, TIMEOUT_MS)
+      if (hits.length === 0) return { ...base, state: 'tom' }
+      return { ...base, state: 'nytt-format', error: `Kontrolladressen ${probe} hittades inte, bara t.ex. ${edpAddressId(hits[0])}` }
+    }
+    const pickups = await hedemoraPickups(found.pickupId, today, fetchFn, TIMEOUT_MS)
+    const unknownWasteTypes = [...new Set(pickups.map((p) => p.type))].filter((type) => {
+      const mapped = mapWasteType(type)
+      return mapped?.fractions.includes('karl') && !isKnownBin(mapped.label ?? '')
+    })
+    const end = addDays(today, HORIZON_DAYS)
+    const upcoming = hedemoraSchedule(pickups, today).events.some((e) => e.date <= end)
     return { ...base, state: upcoming ? 'fungerar' : 'inga-tomningar', unknownWasteTypes }
   } catch (error) {
     return { ...base, state: stateForError(error), error: (error as Error).message }
