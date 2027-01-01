@@ -416,7 +416,7 @@ export async function checkTelgeSource(source: Source, probe: string, today: str
   }
 }
 
-/** Uddevalla: kontrolladressen är ett adress-id. Tomma svar blir "inga tömningar", eftersom källan bara har nästa tömning. */
+/** Uddevalla: kontrolladressen är ett adress-id. Tomma svar blir "inga tömningar", eftersom källan bara har de närmaste tömningarna. */
 export async function checkUddevallaSource(source: Source, probe: string, today: string, fetchFn: typeof fetch = fetch): Promise<SourceResult> {
   const base = { sourceId: source.id, name: source.name, baseUrl: UDDEVALLA_URL, probe }
   try {
@@ -425,9 +425,9 @@ export async function checkUddevallaSource(source: Source, probe: string, today:
       const street = queryFromAddressId(probe)?.query ?? probe
       const hits = await uddevallaSearch(street, fetchFn, TIMEOUT_MS)
       if (hits.length === 0) return { ...base, state: 'tom' }
-      return { ...base, state: 'nytt-format', error: `Kontrolladressen ${probe} hittades inte (nytt värde hos Uddevalla Energi?), bara t.ex. ${edpAddressId(hits[0].building)}` }
+      return { ...base, state: 'nytt-format', error: `Kontrolladressen ${probe} hittades inte, bara t.ex. ${edpAddressId(hits[0].building)}` }
     }
-    const pickups = await uddevallaPickups(found.plantNumber, fetchFn, TIMEOUT_MS)
+    const pickups = await uddevallaPickups(found, fetchFn, TIMEOUT_MS)
     const unknownWasteTypes = [
       ...new Set(
         pickups

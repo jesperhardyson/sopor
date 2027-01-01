@@ -519,19 +519,19 @@ describe('checkHedemoraSource', () => {
 
 describe('checkUddevallaSource', () => {
   const uddevalla: Source = { ...source, id: 'uddevalla', name: 'Uddevalla Energi', config: { system: 'uddevalla' } }
-  const probe = `kungsgatan-10_uddevalla-${idHash('A')}`
-  const row = (plant_number: string) => ({ plant_number, address: 'Kungsgatan 10, Uddevalla', zip_city: 'Uddevalla' })
-  const pickup = (type: string, pickup_date = '2026-11-05') => ({ type, pickup_date, has_deviating_date: false })
-  const respond = (adresser: unknown, tomningar: unknown = [pickup('660 l Restavfall')]) =>
+  const probe = 'kungsgatan-10_uddevalla-ebui9d'
+  const row = (postnr = '45130') => ({ adress: 'Kungsgatan 10', postort: 'Uddevalla', postnr })
+  const pickup = (type: string, date = '2026-11-05') => ({ [type]: [{ date, label: date }] })
+  const respond = (adresser: unknown, tomningar: unknown = pickup('660 l Restavfall')) =>
     vi.fn(async (input: string | URL | Request) => {
-      const body = String(input).includes('/address-flat') ? adresser : tomningar
+      const body = String(input).includes('/adress.php') ? adresser : tomningar
       if (body instanceof Error) throw body
       return new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } })
     }) as unknown as typeof fetch
   const check = (fetchFn: typeof fetch) => checkUddevallaSource(uddevalla, probe, '2026-11-04', fetchFn)
 
   it('fungerar med en tömning inom 60 dagar', async () => {
-    expect(await check(respond([row('A')]))).toMatchObject({ state: 'fungerar', baseUrl: UDDEVALLA_URL, probe, unknownWasteTypes: [] })
+    expect(await check(respond([row()]))).toMatchObject({ state: 'fungerar', baseUrl: UDDEVALLA_URL, probe, unknownWasteTypes: [] })
   })
 
   it('svarar inte vid timeout', async () => {
@@ -546,20 +546,20 @@ describe('checkUddevallaSource', () => {
     expect((await check(respond([]))).state).toBe('tom')
   })
 
-  it('har nytt format när flera träffar har nya värden', async () => {
-    const r = await check(respond([row('B'), row('C')]))
+  it('har nytt format när ett äldre id passar flera träffar', async () => {
+    const r = await check(respond([row(), row('45999')]))
     expect(r.state).toBe('nytt-format')
-    expect(r.error).toContain('nytt värde hos Uddevalla Energi')
+    expect(r.error).toContain('hittades inte')
   })
 
   it('märker om tjänsten börjar svara tomt eller med gamla datum', async () => {
-    expect((await check(respond([row('A')], []))).state).toBe('inga-tomningar')
-    expect((await check(respond([row('A')], [pickup('660 l Restavfall', '2026-10-01')]))).state).toBe('inga-tomningar')
+    expect((await check(respond([row()], []))).state).toBe('inga-tomningar')
+    expect((await check(respond([row()], pickup('660 l Restavfall', '2026-10-01')))).state).toBe('inga-tomningar')
   })
 
   it('rapporterar okända typer, men inte fyrfackskärl', async () => {
-    const tomningar = [pickup('10 m3 Container'), pickup('370 l kärl 1'), pickup('140 l Matkärl')]
-    expect((await check(respond([row('A')], tomningar))).unknownWasteTypes).toEqual(['10 m3 Container'])
+    const tomningar = { ...pickup('10 m3 Container'), ...pickup('370 l kärl 1'), ...pickup('140 l Matkärl') }
+    expect((await check(respond([row()], tomningar))).unknownWasteTypes).toEqual(['10 m3 Container'])
   })
 })
 

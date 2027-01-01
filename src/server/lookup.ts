@@ -171,12 +171,12 @@ async function lookupAppbolaget(source: Source, unit: string, id: string, opts: 
   return { status: 200, address: toAddress(source, found.building, opts.places), schedule }
 }
 
-/** Uddevalla: hashen i id:t pekar ut adressen bland sökträffarna. Ett id utan träff ger 502 (se lookupSvoa). */
+/** Uddevalla: adressen i id:t pekar ut den bland sökträffarna, även i äldre id:n med en hash. Ett id utan träff ger 502 (se lookupSvoa). */
 async function lookupUddevalla(source: Source, id: string, opts: HandlerOptions): Promise<Lookup> {
   const timeoutMs = opts.timeoutMs ?? 5000
   const found = await uddevallaFind(id, opts.fetchFn, timeoutMs)
   if (!found) return { status: 502 }
-  const schedule = uddevallaSchedule(await uddevallaPickups(found.plantNumber, opts.fetchFn, timeoutMs), todayInStockholm(opts.now))
+  const schedule = uddevallaSchedule(await uddevallaPickups(found, opts.fetchFn, timeoutMs), todayInStockholm(opts.now))
   return { status: 200, address: toAddress(source, found.building, opts.places), schedule }
 }
 

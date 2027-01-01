@@ -27,7 +27,8 @@ const PATTERNS: [RegExp, FractionId][] = [
   [/^returpapper/, 'tidningar'],
 ]
 
-const SKIP = [/^slam/, /^latrin/, /^fett/]
+/** Avlopp, inte sopor. */
+const SKIP = [/^slam/, /^latrin/, /^fett/, /^minireningsverk/]
 
 /** Kärl som visas med källans egen text utan att vara okända: trädgårdsavfall (Danderyd), batteriholkar (Lycksele) och miljöboxar (NSR). */
 const KNOWN_BINS = [/^trädgård/i, /^batteri/i, /^miljöfarlig/i]

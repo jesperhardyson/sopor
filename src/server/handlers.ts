@@ -15,7 +15,7 @@ import { nsrDetails, nsrSearch } from './nsr.js'
 import { appbolagetDetails, appbolagetSearch } from './appbolaget.js'
 import { SRV_CUSTOMER_TIMEOUT_MS, srvDetails, srvSearch } from './srv.js'
 import { roslagsvattenDetails, roslagsvattenSearch } from './roslagsvatten.js'
-import { uddevallaDetails, uddevallaSearch } from './uddevalla.js'
+import { uddevallaSearch } from './uddevalla.js'
 import { skaraborgSearch } from './skaraborg.js'
 import { hedemoraSearch } from './hedemora.js'
 import { borlangeSearch } from './borlange.js'
@@ -127,9 +127,9 @@ export async function searchLiveSource(source: LiveSource, street: string, place
         .map((a) => toAddress(source, a.building, opts.places))
     }
     if (source.config.system === 'uddevalla') {
-      // Särskiljaren kräver kärlen, så orten filtreras först.
-      const found = (await uddevallaSearch(streetOnly, opts.fetchFn, timeoutMs)).filter((a) => inPlace(a.building))
-      return (await uddevallaDetails(found, todayInStockholm(opts.now), opts.fetchFn, opts.timeoutMs ?? 5000)).map(([b, detail]) => toAddress(source, b, opts.places, detail))
+      return withDetails((await uddevallaSearch(streetOnly, opts.fetchFn, timeoutMs)).map((a) => a.building))
+        .filter(([b]) => inPlace(b))
+        .map(([b, detail]) => toAddress(source, b, opts.places, detail))
     }
     if (source.config.system === 'roslagsvatten') {
       // Särskiljaren kräver kärlen, så orten filtreras först.
