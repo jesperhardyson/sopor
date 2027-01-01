@@ -26,6 +26,8 @@ Appen (SDK v3, TypeScript som ESM) är ett eget npm-paket och använder bara det
 
 För att installera från källkoden på en egen Homey Pro behövs Homeys CLI: `npm install -g homey && homey login && homey select`.
 
+CLI:t kräver Node 24 sedan version 4.4.5, och arbetsflödena kör därför Node 24. Själva appen körs på Homeyns Node 22, så `@types/node` och `tsconfig.json` ska stanna på 22.
+
 ```bash
 cd integrations/homey
 npm install
