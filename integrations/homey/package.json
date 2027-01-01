@@ -23,7 +23,7 @@
     "@tsconfig/node22": "^22.0.8",
     "@types/homey": "npm:homey-apps-sdk-v3-types@^1.8.3",
     "@types/node": "^22.20.8",
-    "homey": "^4.6.6",
+    "homey": "^4.10.0",
     "tsx": "^4.23.16",
     "typescript": "~7.1.2",
     "vitest": "^5.1.2"
