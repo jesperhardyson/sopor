@@ -84,6 +84,9 @@ export function AreaFinderSheet({
             <p className="text-sm leading-[1.4] text-text-2">{controlText(result.previous, result.next)}</p>
           </div>
         )}
+        {result?.kind === 'many' && (
+          <NoMatch title="Flera områden har hämtning den dagen" text="Prova tömningen före den, eller välj område i listan." />
+        )}
         {result?.kind === 'none' && (
           <NoMatch
             title="Inget område har hämtning den dagen"

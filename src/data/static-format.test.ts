@@ -269,6 +269,20 @@ describe('buildMunicipality med områden', () => {
     )
   })
 
+  it('låter ett område ha en ren glashämtning samma dag som ett annat område har hämtning', () => {
+    const two: AreasFile = parseAreasFile(
+      { ...areaJson(), areas: [areaJson().areas[0], { ...areaJson().areas[0], id: 'trakt-8', schedule: 'trakt-8' }] },
+      'o.json',
+    )
+    const build = (fractions: string[]) => {
+      const s = schedules(2026)
+      s.schedules['trakt-8'].events = [{ date: '2026-11-24', fractions: fractions as never }]
+      return buildMunicipality([{ year: 2026, schedules: s, addresses: [], areas: two }], avesta)
+    }
+    expect(build(['glas']).areas!.areas.map((a) => a.dates.includes('2026-11-24'))).toEqual([true, true])
+    expect(() => build(['glas', 'mat'])).toThrow(/2026-11-24/)
+  })
+
   it('stoppar när ett område pekar på ett schema som saknas', () => {
     const bad = parseAreasFile(areaJson({ schedule: 'finns-inte' }), 'o.json')
     expect(() => buildMunicipality([{ year: 2026, schedules: schedules(2026), addresses: [], areas: bad }], avesta)).toThrow(

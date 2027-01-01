@@ -253,7 +253,9 @@ export function buildMunicipality(
         if (!schedule) {
           throw new DataError(`${year}/omraden.json: "${row.id}" pekar på schemat "${row.schedule}" som saknas`)
         }
-        for (const { date } of schedule.events) {
+        for (const { date, fractions } of schedule.events) {
+          // Glas kan hämtas dagen efter den vanliga tömningen, och då har ett annat område sin dag (Dala Vatten 2027).
+          if (fractions.every((f) => f === 'glas')) continue
           const other = owner.get(date)
           if (other && other !== row.id) {
             throw new DataError(`${year}/omraden.json: ${date} finns i både "${other}" och "${row.id}"`)
