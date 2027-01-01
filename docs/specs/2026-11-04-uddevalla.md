@@ -2,6 +2,30 @@
 
 Status: utkast, 2026-11-04. Fjärde källtypen i fas 2 i `docs/plans/2026-11-03-fler-kommuner.md`. Bara Uddevalla byggs av WordPress-appen. Rambo hoppas över (beslut 6).
 
+## Ändring 2027-01-01: ny söktjänst
+
+Uddevalla Energi bytte sökruta på sin webbplats, och den gamla tjänsten (`app.uddevallaenergi.se/wp-json`) svarar 403 sedan slutet av december 2026. Det här avsnittet gäller före resten av specen.
+
+```
+GET https://sign.uddevallaenergi.se/sophamtning/adress.php?adress=Kungsgatan 10
+→ [{"adress":"Kungsgatan 10","postort":"Uddevalla","postnr":"45130"}]
+
+GET …/sophamtning/bfus.php?adress=Kungsgatan 10&stad=Uddevalla&postnummer=45130
+→ {"140 l Matkärl":[{"date":"2027-01-06","label":"2027-01-06"},{"date":"2027-01-13","label":"2027-01-13"}], …}
+```
+
+Kontrollerat med Sopors User-Agent, 256 adresser och 40 scheman:
+
+- **Publik, utan inloggning och identifierare.** Adressen står i sökrutans skript på sajten.
+- **Högst 50 träffar, i slumpad ordning,** och texten matchar mitt i ord. Uppslaget skickar därför hela gatuadressen. Orten och "1A" utan mellanslag ger inga träffar, som förut.
+- **Två tömningar per kärl** i stället för en. Fortfarande ingen frekvens, så inga datum räknas fram.
+- **Adresserna är unika** på gata, ort och postnummer, så särskiljaren med kärl behövs inte längre.
+- **En adress utan tömningar** ger `[]` i stället för ett objekt.
+- **`label`** är datumet, utom för avlopp (`vecka 1, 2027`, `mellan vecka 3-4, 2027`). Slam, fett och minireningsverk visas inte. Skulle ett sopkärl få en vecka visas datumet som beräknat, med en varning.
+- **Flyttade tömningar** (`has_deviating_date`) finns inte längre, så den varningen är borta.
+
+**Adress-id:** `plant_number` lämnas inte ut längre. Nya id:n slutar på postnumret (`kungsgatan-10_uddevalla-45130`). Äldre id:n med en hash fungerar fortfarande och behålls oförändrade, eftersom gatan och ortens stavning är densamma (alla 27 sparade adresser på Kungsgatan fanns kvar). Passar ett äldre id flera adresser blir det 502, aldrig en gissning.
+
 ## Bakgrund
 
 Uddevalla Energi hämtar avfallet i Uddevalla, cirka 56 000 invånare. Sidan om sophämtning på uddevallaenergi.se använder en publik JSON-tjänst utan inloggning eller registrering.

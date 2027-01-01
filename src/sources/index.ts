@@ -638,7 +638,7 @@ export const ALL_SOURCES: Source[] = [
     config: { system: 'appbolaget', unit: 'e34d7050-1b2a-4917-a921-0ea7742d0a6e' },
   },
   {
-    // Ingen EDP: den publika sökningen på uddevallaenergi.se (src/server/uddevalla.ts). Bara nästa tömning per kärl.
+    // Ingen EDP: den publika sökningen på uddevallaenergi.se (src/server/uddevalla.ts). Bara de två närmaste tömningarna per kärl.
     id: 'uddevalla',
     name: 'Uddevalla Energi',
     url: 'https://www.uddevallaenergi.se',
